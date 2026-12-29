@@ -1,0 +1,3379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Support Document Hub</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2314533c'/%3E%3Cline x1='9' y1='21' x2='16' y2='10' stroke='%23f7f5f0' stroke-width='1.8'/%3E%3Cline x1='16' y1='10' x2='23' y2='20' stroke='%23f7f5f0' stroke-width='1.8'/%3E%3Cline x1='9' y1='21' x2='23' y2='20' stroke='%23b4532a' stroke-width='1.4'/%3E%3Ccircle cx='16' cy='10' r='2.6' fill='%23f7f5f0'/%3E%3Ccircle cx='9' cy='21' r='2.4' fill='%23f7f5f0'/%3E%3Ccircle cx='23' cy='20' r='2.4' fill='%23f7f5f0'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #f7f5f0;
+      --surface: rgba(255, 254, 251, 0.96);
+      --surface-solid: #fffefb;
+      --surface-subtle: #f0ece3;
+      --border: #dcd6ca;
+      --border-strong: #bfb7a8;
+      --ink: #1c2420;
+      --ink-secondary: #4f5b54;
+      --ink-muted: #707b74;
+      --brand: #14533c;
+      --brand-hover: #0f3f2d;
+      --brand-soft: #e6f0ec;
+      --brand-border: #bdd5cb;
+      --accent: #b4532a;
+      --accent-soft: #f9ede7;
+      --accent-border: #e9c9ba;
+      --high-ink: #14533c;
+      --high-bg: #e8f3ee;
+      --high-border: #b8d8ca;
+      --med-ink: #9a4a1c;
+      --med-bg: #fbf1e7;
+      --med-border: #ebd0b5;
+      --low-ink: #991b1b;
+      --low-bg: #fbeeee;
+      --low-border: #eabcbc;
+      --font-display: Georgia, "Iowan Old Style", "Palatino Linotype", "Times New Roman", serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body.modal-open { overflow: hidden; }
+
+    /* Full-page fixed 3D vector embedding constellation canvas (Step 5.2) */
+    #constellationBgCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+      display: block;
+    }
+
+    .page-content {
+      position: relative;
+      z-index: 1;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Live Operations Status Strip */
+    .ops-topbar {
+      background: var(--brand);
+      color: #f7f5f0;
+      font-size: 12px;
+      border-bottom: 1px solid #0f3f2d;
+    }
+
+    .ops-topbar-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      min-height: 34px;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 6px 0;
+    }
+
+    .ops-status, .ops-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .ops-sep { opacity: 0.45; }
+
+    .ops-link {
+      color: #f7f5f0;
+      background: none;
+      border: none;
+      font-size: 12px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .ops-link:hover { color: #ffffff; }
+
+    @media (max-width: 600px) {
+      .ops-right { display: none; }
+    }
+
+    /* Sticky Navbar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 254, 251, 0.97);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 62px;
+      gap: 16px;
+    }
+
+    .brand-lockup {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .brand-mark {
+      width: 26px;
+      height: 26px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+      text-decoration: none;
+      letter-spacing: -0.2px;
+      white-space: nowrap;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--ink-secondary);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .nav-links a:hover { color: var(--brand); }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    @media (max-width: 820px) {
+      .nav-links { display: none; }
+    }
+
+    /* Flat Buttons */
+    .btn-primary {
+      background: var(--brand);
+      color: #ffffff;
+      border: 1px solid var(--brand);
+      border-radius: 6px;
+      padding: 8px 15px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+
+    .btn-primary:hover { background: var(--brand-hover); border-color: var(--brand-hover); }
+    .btn-primary:disabled { background: #6b7d75; border-color: #6b7d75; cursor: wait; }
+
+    .btn-secondary {
+      background: var(--surface-solid);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+
+    .btn-secondary:hover { border-color: var(--border-strong); background: var(--surface-subtle); }
+
+    .btn-lg {
+      padding: 10px 20px;
+      font-size: 14px;
+    }
+
+    /* Asymmetric Split Hero */
+    .hero-section {
+      border-bottom: 1px solid var(--border);
+      padding: 54px 0 60px;
+    }
+
+    .hero-split {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 34px;
+      align-items: center;
+    }
+
+    @media (max-width: 960px) {
+      .hero-section { padding: 40px 0 46px; }
+      .hero-split { grid-template-columns: 1fr; gap: 26px; }
+    }
+
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 1.1px;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: 44px;
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: -0.7px;
+      color: var(--ink);
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 640px) {
+      .hero-title { font-size: 32px; }
+    }
+
+    .hero-subtitle {
+      font-size: 15.5px;
+      line-height: 1.55;
+      color: var(--ink-secondary);
+      max-width: 540px;
+      margin-bottom: 22px;
+      background: rgba(247, 245, 240, 0.78);
+      padding: 4px 10px 4px 0;
+      border-radius: 4px;
+    }
+
+    /* Inline Quick-Search Bar */
+    .quick-search-form {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-solid);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 6px 6px 6px 12px;
+      max-width: 540px;
+      margin-bottom: 18px;
+    }
+
+    .quick-search-form:focus-within {
+      border-color: var(--brand);
+    }
+
+    .quick-search-icon {
+      color: var(--ink-muted);
+      display: inline-flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .quick-search-input {
+      border: none;
+      background: transparent;
+      padding: 6px 4px;
+      font-size: 13.5px;
+      color: var(--ink);
+      flex: 1;
+      min-width: 0;
+    }
+
+    .quick-search-input:focus {
+      outline: none;
+      border: none;
+    }
+
+    .hero-buttons {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+
+    .scroll-hint {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      letter-spacing: 0.1px;
+    }
+
+    /* Compact Grounded Proof Strip */
+    .hero-proof {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: stretch;
+      gap: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      max-width: 540px;
+    }
+
+    .proof-item {
+      flex: 1 1 140px;
+      padding: 12px 16px;
+      border-right: 1px solid var(--border);
+    }
+
+    .proof-item:last-child { border-right: none; }
+
+    @media (max-width: 520px) {
+      .proof-item { border-right: none; border-bottom: 1px solid var(--border); }
+      .proof-item:last-child { border-bottom: none; }
+    }
+
+    .metric-number {
+      font-family: var(--font-display);
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: -0.4px;
+      color: var(--ink);
+    }
+
+    .metric-label {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      margin-top: 1px;
+    }
+
+    /* Live Incoming Support Queue Preview Widget */
+    .queue-preview-card {
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .queue-preview-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      background: var(--surface-subtle);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .queue-head-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .queue-preview-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .queue-head-hint {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    .queue-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .queue-ticket-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--surface-solid);
+      border: none;
+      border-bottom: 1px solid #eae4d9;
+      padding: 14px 16px;
+      cursor: pointer;
+      font-family: inherit;
+      display: block;
+      transition: background-color 0.14s ease;
+    }
+
+    .queue-ticket-btn:last-child { border-bottom: none; }
+
+    .queue-ticket-btn:hover {
+      background: #f9f6f0;
+    }
+
+    .queue-ticket-btn:hover .queue-action-hint {
+      color: var(--accent);
+      text-decoration: underline;
+    }
+
+    .queue-ticket-msg {
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--ink);
+      margin-bottom: 9px;
+    }
+
+    .queue-ticket-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .queue-dept-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--brand);
+    }
+
+    .queue-action-hint {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    .queue-preview-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 16px;
+      background: var(--bg);
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .text-link-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      color: var(--brand);
+      font-size: 12px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      white-space: nowrap;
+    }
+
+    .text-link-btn:hover { color: var(--accent); }
+
+    /* 6-Card Interactive Support Queue Directory */
+    .queue-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    @media (max-width: 980px) {
+      .queue-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 640px) {
+      .queue-grid { grid-template-columns: 1fr; }
+    }
+
+    .desk-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transition: border-color 0.15s ease;
+    }
+
+    .desk-card:hover {
+      border-color: var(--brand-border);
+    }
+
+    .desk-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .desk-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      background: var(--brand-soft);
+      border: 1px solid var(--brand-border);
+      color: var(--brand);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .desk-count {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .desk-title {
+      font-family: var(--font-display);
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+
+    .desk-desc {
+      font-size: 13px;
+      color: var(--ink-secondary);
+      line-height: 1.5;
+      flex: 1;
+    }
+
+    .desk-meter-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      margin-bottom: 5px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .desk-meter-track {
+      height: 6px;
+      background: #ebe5da;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .desk-meter-fill {
+      height: 100%;
+      background: var(--brand);
+      border-radius: 4px;
+    }
+
+    .desk-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid #eae4d9;
+    }
+
+    .desk-test-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .desk-test-btn:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+    /* Sections */
+    .section {
+      padding: 68px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-header {
+      margin-bottom: 28px;
+      max-width: 620px;
+      background: rgba(247, 245, 240, 0.82);
+      padding: 6px 10px 6px 0;
+      border-radius: 4px;
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+
+    .section-desc {
+      font-size: 14px;
+      color: var(--ink-secondary);
+    }
+
+    .grid-3-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .grid-2-cards {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .grid-3-cards, .grid-2-cards { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 22px;
+    }
+
+    .step-index {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent);
+      letter-spacing: 0.6px;
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .card h3 {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 8px;
+    }
+
+    .card p {
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+      line-height: 1.55;
+    }
+
+    .card-heading {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-cta {
+      margin-top: 16px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Info Tables */
+    table.info-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    table.info-table td {
+      padding: 9px 0;
+      border-bottom: 1px solid #eae4d9;
+      vertical-align: top;
+    }
+
+    table.info-table tr:last-child td { border-bottom: none; }
+
+    table.info-table td.key {
+      width: 175px;
+      font-weight: 600;
+      color: var(--ink);
+      padding-right: 12px;
+    }
+
+    table.info-table td.val {
+      color: var(--ink-secondary);
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 4px;
+      font-size: 11.5px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .badge-high { color: var(--high-ink); background: var(--high-bg); border-color: var(--high-border); }
+    .badge-medium { color: var(--med-ink); background: var(--med-bg); border-color: var(--med-border); }
+    .badge-low { color: var(--low-ink); background: var(--low-bg); border-color: var(--low-border); }
+    .badge-neutral { color: var(--ink-secondary); background: var(--surface-subtle); border-color: var(--border); }
+
+    /* Agent Workflow Timeline & Triage Preview */
+    .workflow-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.04fr;
+      gap: 28px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .workflow-grid { grid-template-columns: 1fr; }
+    }
+
+    .workflow-timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .timeline-step {
+      position: relative;
+      display: grid;
+      grid-template-columns: 38px 1fr;
+      gap: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+    }
+
+    .timeline-num {
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .timeline-body h3 {
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 5px;
+    }
+
+    .timeline-body p {
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+      line-height: 1.5;
+    }
+
+    .triage-card {
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .triage-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 18px;
+      background: var(--surface-subtle);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .triage-head-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .triage-body {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .triage-quote {
+      background: var(--bg);
+      border: 1px solid #eae4d9;
+      border-left: 3px solid var(--brand);
+      border-radius: 0 6px 6px 0;
+      padding: 11px 14px;
+      font-size: 13px;
+      color: var(--ink);
+      line-height: 1.5;
+    }
+
+    .triage-result-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #eae4d9;
+    }
+
+    .triage-label {
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--ink-muted);
+      margin-bottom: 3px;
+    }
+
+    .triage-dept {
+      font-family: var(--font-display);
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .triage-meta-ok {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--brand);
+    }
+
+    .triage-meta-muted {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .triage-phrases-inline {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--brand);
+    }
+
+    .triage-tiers {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      padding-top: 12px;
+      border-top: 1px solid #eae4d9;
+    }
+
+    @media (max-width: 520px) {
+      .triage-tiers { grid-template-columns: 1fr; gap: 10px; }
+    }
+
+    .tier-box {
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+      line-height: 1.4;
+      padding-right: 10px;
+      border-right: 1px solid #eae4d9;
+    }
+
+    .tier-box:last-child { border-right: none; padding-right: 0; }
+
+    @media (max-width: 520px) {
+      .tier-box { border-right: none; padding-right: 0; }
+    }
+
+    .tier-box strong {
+      display: block;
+      font-size: 11.5px;
+      margin-bottom: 2px;
+    }
+
+    .tier-box.high strong { color: var(--high-ink); }
+    .tier-box.med strong { color: var(--med-ink); }
+    .tier-box.low strong { color: var(--low-ink); }
+
+    .triage-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 18px;
+      background: var(--bg);
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    /* Grounded Forest Emerald CTA Band */
+    .cta-section {
+      padding: 52px 0 60px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .cta-band {
+      background: var(--brand);
+      color: #f7f5f0;
+      border: 1px solid #0f3f2d;
+      border-radius: 12px;
+      padding: 34px 36px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 640px) {
+      .cta-band { padding: 26px 22px; }
+    }
+
+    .cta-eyebrow {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: #c7ddd4;
+      margin-bottom: 8px;
+    }
+
+    .cta-title {
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 700;
+      color: #fffefb;
+      line-height: 1.18;
+      margin-bottom: 8px;
+      max-width: 540px;
+    }
+
+    .cta-desc {
+      font-size: 14px;
+      color: #dceae4;
+      max-width: 520px;
+      line-height: 1.5;
+    }
+
+    .cta-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .btn-ivory {
+      background: #fffefb;
+      color: var(--brand);
+      border: 1px solid #fffefb;
+      border-radius: 6px;
+      padding: 10px 18px;
+      font-size: 13.5px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-ivory:hover { background: #f0ece3; border-color: #f0ece3; }
+
+    .btn-forest-ghost {
+      background: transparent;
+      color: #f7f5f0;
+      border: 1px solid rgba(247, 245, 240, 0.36);
+      border-radius: 6px;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-forest-ghost:hover {
+      background: rgba(255, 254, 251, 0.10);
+      border-color: rgba(247, 245, 240, 0.65);
+    }
+
+    .footer-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .footer-links {
+      display: inline-flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .footer-inner a {
+      color: var(--ink-secondary);
+      text-decoration: none;
+      margin-left: 0;
+    }
+
+    .footer-inner a:hover { color: var(--brand); text-decoration: underline; }
+
+    /* Footer */
+    footer {
+      padding: 24px 0;
+      background: rgba(255, 254, 251, 0.97);
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .footer-inner a {
+      color: var(--ink-secondary);
+      text-decoration: none;
+      margin-left: 14px;
+    }
+
+    .footer-inner a:hover { color: var(--ink); text-decoration: underline; }
+
+    /* Modal Workspace */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(28, 36, 32, 0.48);
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-dialog {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      width: 100%;
+      max-width: 1120px;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 20px;
+      background: var(--surface-solid);
+      border-bottom: 1px solid var(--border);
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .modal-header-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .modal-header h2 {
+      font-family: var(--font-display);
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .modal-title-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tab-bar {
+      display: inline-flex;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      color: var(--ink-secondary);
+      border: 1px solid transparent;
+      border-radius: 4px;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover { color: var(--ink); }
+
+    .tab-btn.active {
+      background: var(--surface-solid);
+      color: var(--brand);
+      border-color: var(--brand-border);
+      font-weight: 600;
+    }
+
+    .modal-body {
+      padding: 18px 20px;
+      overflow-y: auto;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .modal-grid {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 880px) {
+      .modal-grid { grid-template-columns: 1fr; }
+    }
+
+    .modal-card {
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 18px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 12px;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 110px;
+      gap: 10px;
+    }
+
+    label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+    }
+
+    input, select, textarea {
+      background: var(--surface-solid);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 8px 10px;
+      font-size: 13px;
+      font-family: inherit;
+      width: 100%;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 112px;
+      line-height: 1.45;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--brand);
+    }
+
+    .chips-label {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .chips-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .chip-btn {
+      background: var(--bg);
+      color: var(--ink-secondary);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .field-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .field-tools {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .clear-link {
+      background: none;
+      border: none;
+      padding: 0;
+      color: var(--accent);
+      font-size: 11.5px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .clear-link:hover { text-decoration: underline; text-underline-offset: 2px; }
+
+    .chip-btn:hover {
+      border-color: var(--brand-border);
+      color: var(--brand);
+      background: var(--brand-soft);
+    }
+
+    .full-width {
+      width: 100%;
+      padding: 9px 14px;
+    }
+
+    .placeholder {
+      color: var(--ink-muted);
+      font-size: 13px;
+      padding: 18px 0;
+    }
+
+    /* Output Components */
+    .output-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .output-kicker {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin-bottom: 2px;
+    }
+
+    .output-title {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.2px;
+    }
+
+    .sub-heading {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      margin: 14px 0 8px;
+    }
+
+    .phrase-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .phrase-pill {
+      display: inline-block;
+      padding: 3px 9px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+    }
+
+    .output-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-copy {
+      background: var(--surface-solid);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-copy:hover {
+      border-color: var(--brand-border);
+      color: var(--brand);
+      background: var(--brand-soft);
+    }
+
+    .prob-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .prob-row {
+      display: grid;
+      grid-template-columns: 170px 1fr 44px;
+      align-items: center;
+      gap: 10px;
+      font-size: 12.5px;
+    }
+
+    @media (max-width: 520px) {
+      .prob-row { grid-template-columns: 130px 1fr 42px; }
+    }
+
+    .prob-name {
+      color: var(--ink-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .prob-track {
+      height: 7px;
+      background: #ebe5da;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .prob-fill {
+      height: 100%;
+      background: var(--brand);
+      border-radius: 4px;
+    }
+
+    .prob-fill.muted {
+      background: #a3afa8;
+    }
+
+    .prob-pct {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+      font-weight: 500;
+      font-size: 12px;
+    }
+
+    .case-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .case-item {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+      background: var(--bg);
+    }
+
+    .case-text {
+      font-size: 13px;
+      color: var(--ink);
+      margin-bottom: 7px;
+      line-height: 1.45;
+    }
+
+    .case-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    .case-tags {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .match-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .match-bar {
+      width: 48px;
+      height: 5px;
+      background: #e5dfd3;
+      border-radius: 3px;
+      overflow: hidden;
+      display: inline-block;
+    }
+
+    .match-bar-fill {
+      height: 100%;
+      background: var(--brand);
+      display: block;
+    }
+
+    .error-box {
+      background: var(--low-bg);
+      border: 1px solid var(--low-border);
+      color: var(--low-ink);
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Full-Page Fixed 3D Vector Embedding Constellation -->
+  <canvas id="constellationBgCanvas" aria-hidden="true"></canvas>
+
+  <div class="page-content">
+    <!-- Live Operations Status Strip -->
+    <div class="ops-topbar">
+      <div class="container ops-topbar-inner">
+        <div class="ops-status">
+          <span>Support Operations Desk</span>
+          <span class="ops-sep">|</span>
+          <span>6 Active Queues</span>
+          <span class="ops-sep">|</span>
+          <span>12,976 Historical Cases Indexed</span>
+        </div>
+        <div class="ops-right">
+          <span>95.9% Routing Accuracy</span>
+          <span class="ops-sep">|</span>
+          <button type="button" class="ops-link" onclick="openWorkspace('classify')">Launch Desk</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sticky Branded Navigation -->
+    <nav class="navbar">
+      <div class="container nav-inner">
+        <a class="brand-lockup" href="#overview">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect width="32" height="32" rx="6" fill="#14533c" />
+              <line x1="9" y1="21" x2="16" y2="10" stroke="#f7f5f0" stroke-width="1.8" />
+              <line x1="16" y1="10" x2="23" y2="20" stroke="#f7f5f0" stroke-width="1.8" />
+              <line x1="9" y1="21" x2="23" y2="20" stroke="#b4532a" stroke-width="1.4" />
+              <circle cx="16" cy="10" r="2.6" fill="#f7f5f0" />
+              <circle cx="9" cy="21" r="2.4" fill="#f7f5f0" />
+              <circle cx="23" cy="20" r="2.4" fill="#f7f5f0" />
+            </svg>
+          </span>
+          <span class="brand">Support Document Hub</span>
+        </a>
+        <ul class="nav-links">
+          <li><a href="#overview">Overview</a></li>
+          <li><a href="#departments">Queues</a></li>
+          <li><a href="#how-it-works">Workflow</a></li>
+          <li><a href="#try-it">Try It</a></li>
+        </ul>
+        <div class="nav-actions">
+          <button type="button" class="btn-secondary" onclick="openWorkspace('search')">Search Archive</button>
+          <button type="button" class="btn-primary" onclick="openWorkspace('classify')">Open Routing Desk</button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Section 1: Asymmetric Split Hero -->
+    <section id="overview" class="hero-section">
+      <div class="container">
+        <div class="hero-split">
+          <div class="hero-copy">
+            <div class="eyebrow">Customer Support Triage</div>
+            <h1 class="hero-title">Sort every customer ticket to the right desk, instantly.</h1>
+            <p class="hero-subtitle">
+              Automatically assign incoming customer messages to the right operations team and search thousands of past cases using plain everyday English.
+            </p>
+
+            <form class="quick-search-form" id="heroQuickSearchForm" role="search">
+              <span class="quick-search-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="7"></circle>
+                  <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+                </svg>
+              </span>
+              <input
+                type="text"
+                id="heroQuickSearch"
+                class="quick-search-input"
+                placeholder="Search 12,976 past cases, e.g. currency fee abroad..."
+                aria-label="Search past customer cases"
+              />
+              <button type="submit" class="btn-primary">Search Cases</button>
+            </form>
+
+            <div class="hero-buttons">
+              <button type="button" class="btn-primary btn-lg" onclick="openWorkspace('classify')">Open Routing Desk</button>
+              <a class="btn-secondary btn-lg" href="#departments">Browse Support Queues</a>
+            </div>
+
+            <div class="hero-proof">
+              <div class="proof-item">
+                <div class="metric-number">95.9%</div>
+                <div class="metric-label">Unseen routing accuracy</div>
+              </div>
+              <div class="proof-item">
+                <div class="metric-number">6 Teams</div>
+                <div class="metric-label">Active support queues</div>
+              </div>
+              <div class="proof-item">
+                <div class="metric-number">12,976</div>
+                <div class="metric-label">Searchable past cases</div>
+              </div>
+            </div>
+          </div>
+
+          <aside class="queue-preview-card" aria-label="Incoming support queue preview">
+            <div class="queue-preview-head">
+              <span class="queue-preview-title">Incoming Support Queue</span>
+              <span class="queue-head-hint">Click any ticket</span>
+            </div>
+
+            <div class="queue-list">
+              <button type="button" class="queue-ticket-btn" onclick="openWorkspace('classify', 'dispute')">
+                <div class="queue-ticket-msg">"I was charged twice on my card statement for the same online purchase and would like a refund."</div>
+                <div class="queue-ticket-meta">
+                  <span class="queue-dept-label">Disputes, Fees &amp; Refunds</span>
+                  <span class="queue-action-hint">Route now</span>
+                </div>
+              </button>
+
+              <button type="button" class="queue-ticket-btn" onclick="openWorkspace('classify', 'atm')">
+                <div class="queue-ticket-msg">"The ATM swallowed my card and did not dispense the full amount of cash I requested."</div>
+                <div class="queue-ticket-meta">
+                  <span class="queue-dept-label">Cash &amp; ATM</span>
+                  <span class="queue-action-hint">Route now</span>
+                </div>
+              </button>
+
+              <button type="button" class="queue-ticket-btn" onclick="openWorkspace('classify', 'fx')">
+                <div class="queue-ticket-msg">"What exchange rate and fees apply when converting GBP to EUR on my account?"</div>
+                <div class="queue-ticket-meta">
+                  <span class="queue-dept-label">Foreign Exchange</span>
+                  <span class="queue-action-hint">Route now</span>
+                </div>
+              </button>
+            </div>
+
+            <div class="queue-preview-foot">
+              <span class="scroll-hint">Scroll to explore the 3D document map &middot; Move cursor to tilt</span>
+              <button type="button" class="text-link-btn" onclick="openWorkspace('classify')">Paste your own message</button>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: 6-Card Interactive Support Queue Directory -->
+    <section id="departments" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div class="eyebrow">Active Support Desks</div>
+          <h2 class="section-title">Six specialized queues, ready to browse.</h2>
+          <p class="section-desc">
+            Live case volume across all operational teams. Pick any desk to explore past customer tickets or test instant routing.
+          </p>
+        </div>
+
+        <div class="queue-grid">
+          <article class="desk-card">
+            <div class="desk-top">
+              <span class="desk-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+                  <line x1="2" y1="10" x2="22" y2="10"></line>
+                </svg>
+              </span>
+              <span class="desk-count" data-dept-count="Card Services">3,479 cases</span>
+            </div>
+            <div>
+              <h3 class="desk-title">Card Services</h3>
+              <p class="desk-desc">Delivery, activation, replacement, virtual cards, PIN issues, and declined card payments.</p>
+            </div>
+            <div>
+              <div class="desk-meter-head">
+                <span>Share of ticket volume</span>
+                <strong data-dept-share="Card Services">26.8%</strong>
+              </div>
+              <div class="desk-meter-track">
+                <div class="desk-meter-fill" data-dept-bar="Card Services" style="width: 100%;"></div>
+              </div>
+            </div>
+            <div class="desk-foot">
+              <button type="button" class="text-link-btn" onclick="browseDepartmentQueue('Card Services')">Browse queue cases</button>
+              <button type="button" class="desk-test-btn" onclick="openWorkspace('classify', 'card')">Test ticket</button>
+            </div>
+          </article>
+
+          <article class="desk-card">
+            <div class="desk-top">
+              <span class="desk-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="17 1 21 5 17 9"></polyline>
+                  <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+                  <polyline points="7 23 3 19 7 15"></polyline>
+                  <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+                </svg>
+              </span>
+              <span class="desk-count" data-dept-count="Transfers &amp; Deposits">3,309 cases</span>
+            </div>
+            <div>
+              <h3 class="desk-title">Transfers &amp; Deposits</h3>
+              <p class="desk-desc">Bank transfers, pending deposits, account top-ups, and balance update delays.</p>
+            </div>
+            <div>
+              <div class="desk-meter-head">
+                <span>Share of ticket volume</span>
+                <strong data-dept-share="Transfers &amp; Deposits">25.5%</strong>
+              </div>
+              <div class="desk-meter-track">
+                <div class="desk-meter-fill" data-dept-bar="Transfers &amp; Deposits" style="width: 95%;"></div>
+              </div>
+            </div>
+            <div class="desk-foot">
+              <button type="button" class="text-link-btn" onclick="browseDepartmentQueue('Transfers & Deposits')">Browse queue cases</button>
+              <button type="button" class="desk-test-btn" onclick="openWorkspace('classify', 'deposit')">Test ticket</button>
+            </div>
+          </article>
+
+          <article class="desk-card">
+            <div class="desk-top">
+              <span class="desk-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                  <line x1="8" y1="13" x2="16" y2="13"></line>
+                  <line x1="8" y1="17" x2="13" y2="17"></line>
+                </svg>
+              </span>
+              <span class="desk-count" data-dept-count="Disputes, Fees &amp; Refunds">2,400 cases</span>
+            </div>
+            <div>
+              <h3 class="desk-title">Disputes, Fees &amp; Refunds</h3>
+              <p class="desk-desc">Unrecognized charges, duplicate billing, unexpected fees, and refund status checks.</p>
+            </div>
+            <div>
+              <div class="desk-meter-head">
+                <span>Share of ticket volume</span>
+                <strong data-dept-share="Disputes, Fees &amp; Refunds">18.5%</strong>
+              </div>
+              <div class="desk-meter-track">
+                <div class="desk-meter-fill" data-dept-bar="Disputes, Fees &amp; Refunds" style="width: 69%;"></div>
+              </div>
+            </div>
+            <div class="desk-foot">
+              <button type="button" class="text-link-btn" onclick="browseDepartmentQueue('Disputes, Fees & Refunds')">Browse queue cases</button>
+              <button type="button" class="desk-test-btn" onclick="openWorkspace('classify', 'dispute')">Test ticket</button>
+            </div>
+          </article>
+
+          <article class="desk-card">
+            <div class="desk-top">
+              <span class="desk-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                </svg>
+              </span>
+              <span class="desk-count" data-dept-count="Account &amp; Security">1,518 cases</span>
+            </div>
+            <div>
+              <h3 class="desk-title">Account &amp; Security</h3>
+              <p class="desk-desc">Identity verification, forgotten passcodes, profile updates, and account closure.</p>
+            </div>
+            <div>
+              <div class="desk-meter-head">
+                <span>Share of ticket volume</span>
+                <strong data-dept-share="Account &amp; Security">11.7%</strong>
+              </div>
+              <div class="desk-meter-track">
+                <div class="desk-meter-fill" data-dept-bar="Account &amp; Security" style="width: 44%;"></div>
+              </div>
+            </div>
+            <div class="desk-foot">
+              <button type="button" class="text-link-btn" onclick="browseDepartmentQueue('Account & Security')">Browse queue cases</button>
+              <button type="button" class="desk-test-btn" onclick="openWorkspace('classify', 'security')">Test ticket</button>
+            </div>
+          </article>
+
+          <article class="desk-card">
+            <div class="desk-top">
+              <span class="desk-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="9"></circle>
+                  <line x1="3" y1="12" x2="21" y2="12"></line>
+                  <path d="M12 3a13.5 13.5 0 0 1 0 18 13.5 13.5 0 0 1 0-18z"></path>
+                </svg>
+              </span>
+              <span class="desk-count" data-dept-count="Foreign Exchange">1,215 cases</span>
+            </div>
+            <div>
+              <h3 class="desk-title">Foreign Exchange</h3>
+              <p class="desk-desc">Currency conversion rates, international charges, travel spending, and supported currencies.</p>
+            </div>
+            <div>
+              <div class="desk-meter-head">
+                <span>Share of ticket volume</span>
+                <strong data-dept-share="Foreign Exchange">9.4%</strong>
+              </div>
+              <div class="desk-meter-track">
+                <div class="desk-meter-fill" data-dept-bar="Foreign Exchange" style="width: 35%;"></div>
+              </div>
+            </div>
+            <div class="desk-foot">
+              <button type="button" class="text-link-btn" onclick="browseDepartmentQueue('Foreign Exchange')">Browse queue cases</button>
+              <button type="button" class="desk-test-btn" onclick="openWorkspace('classify', 'fx')">Test ticket</button>
+            </div>
+          </article>
+
+          <article class="desk-card">
+            <div class="desk-top">
+              <span class="desk-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="6" width="20" height="12" rx="2"></rect>
+                  <circle cx="12" cy="12" r="2.5"></circle>
+                  <line x1="6" y1="12" x2="6.01" y2="12"></line>
+                  <line x1="18" y1="12" x2="18.01" y2="12"></line>
+                </svg>
+              </span>
+              <span class="desk-count" data-dept-count="Cash &amp; ATM">1,055 cases</span>
+            </div>
+            <div>
+              <h3 class="desk-title">Cash &amp; ATM</h3>
+              <p class="desk-desc">Swallowed cards, withdrawal limits, pending ATM cash, and dispensing errors.</p>
+            </div>
+            <div>
+              <div class="desk-meter-head">
+                <span>Share of ticket volume</span>
+                <strong data-dept-share="Cash &amp; ATM">8.1%</strong>
+              </div>
+              <div class="desk-meter-track">
+                <div class="desk-meter-fill" data-dept-bar="Cash &amp; ATM" style="width: 30%;"></div>
+              </div>
+            </div>
+            <div class="desk-foot">
+              <button type="button" class="text-link-btn" onclick="browseDepartmentQueue('Cash & ATM')">Browse queue cases</button>
+              <button type="button" class="desk-test-btn" onclick="openWorkspace('classify', 'atm')">Test ticket</button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Agent Triage Workflow & Case Preview -->
+    <section id="how-it-works" class="section">
+      <div class="container">
+        <div class="section-header">
+          <div class="eyebrow">Agent Workflow</div>
+          <h2 class="section-title">From raw message to resolved case in three beats.</h2>
+          <p class="section-desc">
+            Built to mirror how real support desks triage incoming inquiries and look up prior resolutions.
+          </p>
+        </div>
+
+        <div class="workflow-grid">
+          <div class="workflow-timeline">
+            <div class="timeline-step">
+              <span class="timeline-num">01</span>
+              <div class="timeline-body">
+                <h3>Message Enters Support Inbox</h3>
+                <p>Paste any customer inquiry or type a short question in plain everyday English—no tags, codes, or manual sorting required.</p>
+              </div>
+            </div>
+            <div class="timeline-step">
+              <span class="timeline-num">02</span>
+              <div class="timeline-body">
+                <h3>Desk &amp; Key Phrases Identified</h3>
+                <p>Instantly recommends the right support queue with a clear confidence level and highlights the exact words that drove the decision.</p>
+              </div>
+            </div>
+            <div class="timeline-step">
+              <span class="timeline-num">03</span>
+              <div class="timeline-body">
+                <h3>Agent Resolves with Past Context</h3>
+                <p>Surfaces closely matching historical cases right beside the suggestion so agents stay fast, accurate, and consistent across teams.</p>
+              </div>
+            </div>
+          </div>
+
+          <aside class="triage-card" aria-label="Sample agent triage preview">
+            <div class="triage-head">
+              <span class="triage-head-title">Agent Triage Card Preview</span>
+              <span class="triage-meta-ok">High confidence &middot; 99%</span>
+            </div>
+            <div class="triage-body">
+              <div>
+                <div class="triage-label">Customer Message</div>
+                <div class="triage-quote">
+                  "I was charged twice on my card statement for the same online purchase and would like a refund."
+                </div>
+              </div>
+
+              <div class="triage-result-row">
+                <div>
+                  <div class="triage-label">Assigned Queue</div>
+                  <div class="triage-dept">Disputes, Fees &amp; Refunds</div>
+                </div>
+                <span class="triage-meta-muted">3 similar cases ready</span>
+              </div>
+
+              <div>
+                <div class="triage-label" style="margin-bottom: 4px;">Key Phrases Detected</div>
+                <div class="triage-phrases-inline">refund &middot; statement &middot; charged twice &middot; purchase</div>
+              </div>
+
+              <div class="triage-tiers">
+                <div class="tier-box high">
+                  <strong>High (80%+)</strong>
+                  Safe to assign directly to the team queue.
+                </div>
+                <div class="tier-box med">
+                  <strong>Medium (55–79%)</strong>
+                  Quick glance recommended before routing.
+                </div>
+                <div class="tier-box low">
+                  <strong>Low (&lt;55%)</strong>
+                  Review top breakdown and assign manually.
+                </div>
+              </div>
+            </div>
+            <div class="triage-foot">
+              <span>Live routing runs instantly on any message</span>
+              <button type="button" class="text-link-btn" onclick="openWorkspace('classify', 'dispute')">Test this ticket live</button>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Forest Emerald Call-to-Action Band -->
+    <section id="try-it" class="cta-section">
+      <div class="container">
+        <div class="cta-band">
+          <div>
+            <div class="cta-eyebrow">Ready to Triage</div>
+            <h2 class="cta-title">Put the Support Desk to work on real customer messages.</h2>
+            <p class="cta-desc">
+              Paste any customer inquiry or launch a ready-made billing, travel fee, or ATM scenario in one click.
+            </p>
+          </div>
+          <div class="cta-actions">
+            <button type="button" class="btn-ivory" onclick="openWorkspace('classify')">Open Routing Desk</button>
+            <button type="button" class="btn-forest-ghost" onclick="openWorkspace('classify', 'dispute')">Try Billing Example</button>
+            <button type="button" class="btn-forest-ghost" onclick="openWorkspace('search', 'travel')">Try Travel Fee Search</button>
+            <button type="button" class="btn-forest-ghost" onclick="openWorkspace('search', 'atm')">Try ATM Search</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div class="container footer-inner">
+        <span class="footer-brand">
+          <svg width="20" height="20" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect width="32" height="32" rx="6" fill="#14533c" />
+            <line x1="9" y1="21" x2="16" y2="10" stroke="#f7f5f0" stroke-width="2" />
+            <line x1="16" y1="10" x2="23" y2="20" stroke="#f7f5f0" stroke-width="2" />
+            <line x1="9" y1="21" x2="23" y2="20" stroke="#b4532a" stroke-width="1.6" />
+            <circle cx="16" cy="10" r="2.7" fill="#f7f5f0" />
+            <circle cx="9" cy="21" r="2.5" fill="#f7f5f0" />
+            <circle cx="23" cy="20" r="2.5" fill="#f7f5f0" />
+          </svg>
+          <span>Support Document Hub &middot; Support Operations &amp; Case Search</span>
+        </span>
+        <div class="footer-links">
+          <a href="#overview">Overview</a>
+          <a href="#departments">Queues</a>
+          <a href="#how-it-works">Workflow</a>
+          <button type="button" class="text-link-btn" onclick="openWorkspace('classify')">Open Desk</button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- 2-Tab Interactive Workspace Modal -->
+  <div class="modal-backdrop" id="workspaceModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div class="modal-header-left">
+          <span class="modal-title-wrap">
+            <svg width="22" height="22" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <rect width="32" height="32" rx="6" fill="#14533c" />
+              <line x1="9" y1="21" x2="16" y2="10" stroke="#f7f5f0" stroke-width="2" />
+              <line x1="16" y1="10" x2="23" y2="20" stroke="#f7f5f0" stroke-width="2" />
+              <line x1="9" y1="21" x2="23" y2="20" stroke="#b4532a" stroke-width="1.6" />
+              <circle cx="16" cy="10" r="2.6" fill="#f7f5f0" />
+              <circle cx="9" cy="21" r="2.4" fill="#f7f5f0" />
+              <circle cx="23" cy="20" r="2.4" fill="#f7f5f0" />
+            </svg>
+            <h2 id="modalTitle">Support Routing Desk</h2>
+          </span>
+          <div class="tab-bar" role="tablist" aria-label="Workspace tools">
+            <button type="button" class="tab-btn active" id="tabBtnClassify" role="tab" aria-selected="true" onclick="switchTab('classify')">Categorize a Ticket</button>
+            <button type="button" class="tab-btn" id="tabBtnSearch" role="tab" aria-selected="false" onclick="switchTab('search')">Search Past Cases</button>
+          </div>
+        </div>
+        <button type="button" class="btn-secondary" onclick="closeWorkspace()">Close</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Tab 1: Categorize a Ticket -->
+        <div class="tab-panel active" id="panelClassify" role="tabpanel" aria-labelledby="tabBtnClassify">
+          <div class="modal-grid">
+            <form class="modal-card" id="classifyForm">
+              <div class="field">
+                <div class="field-head">
+                  <label for="ticketText">Customer Message</label>
+                  <span class="field-tools">
+                    <span id="charCount">0 / 5000</span>
+                    <button type="button" class="clear-link" onclick="clearTicketForm()">Clear</button>
+                  </span>
+                </div>
+                <textarea id="ticketText" maxlength="5000" placeholder="Paste or type a customer support message..." required></textarea>
+              </div>
+              <span class="chips-label">Quick Examples</span>
+              <div class="chips-wrap">
+                <button type="button" class="chip-btn" onclick="runClassifyExample('dispute')">Double Charge</button>
+                <button type="button" class="chip-btn" onclick="runClassifyExample('card')">Missing Card</button>
+                <button type="button" class="chip-btn" onclick="runClassifyExample('deposit')">Delayed Deposit</button>
+                <button type="button" class="chip-btn" onclick="runClassifyExample('atm')">ATM Issue</button>
+                <button type="button" class="chip-btn" onclick="runClassifyExample('fx')">Exchange Rate</button>
+                <button type="button" class="chip-btn" onclick="runClassifyExample('security')">Locked Account</button>
+              </div>
+              <button type="submit" class="btn-primary full-width" id="classifyBtn">Route Ticket</button>
+            </form>
+
+            <div class="modal-card">
+              <div id="classifyResult" class="placeholder">
+                Enter a customer message or pick a quick example to see the recommended department, key phrases, and similar past cases.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Search Past Cases -->
+        <div class="tab-panel" id="panelSearch" role="tabpanel" aria-labelledby="tabBtnSearch">
+          <div class="modal-grid">
+            <form class="modal-card" id="searchForm">
+              <div class="field">
+                <div class="field-head">
+                  <label for="searchQuery">Describe What You Are Looking For</label>
+                  <button type="button" class="clear-link" onclick="clearSearchForm()">Clear</button>
+                </div>
+                <input type="text" id="searchQuery" placeholder="e.g. currency fee while traveling abroad" required />
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label for="searchDept">Department Filter</label>
+                  <select id="searchDept">
+                    <option value="">All Departments</option>
+                    <option value="Card Services">Card Services</option>
+                    <option value="Transfers & Deposits">Transfers &amp; Deposits</option>
+                    <option value="Disputes, Fees & Refunds">Disputes, Fees &amp; Refunds</option>
+                    <option value="Account & Security">Account &amp; Security</option>
+                    <option value="Foreign Exchange">Foreign Exchange</option>
+                    <option value="Cash & ATM">Cash &amp; ATM</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="searchTopK">Results</label>
+                  <select id="searchTopK">
+                    <option value="5" selected>Top 5</option>
+                    <option value="10">Top 10</option>
+                    <option value="15">Top 15</option>
+                  </select>
+                </div>
+              </div>
+              <span class="chips-label">Try a Search</span>
+              <div class="chips-wrap">
+                <button type="button" class="chip-btn" onclick="runSearchExample('travel')">Travel Currency Fee</button>
+                <button type="button" class="chip-btn" onclick="runSearchExample('deposit')">Deposit Not Showing</button>
+                <button type="button" class="chip-btn" onclick="runSearchExample('stolen')">Stolen Card</button>
+                <button type="button" class="chip-btn" onclick="runSearchExample('atm')">ATM Wrong Cash</button>
+              </div>
+              <button type="submit" class="btn-primary full-width" id="searchBtn">Search Cases</button>
+            </form>
+
+            <div class="modal-card">
+              <div id="searchResult" class="placeholder">
+                Enter a plain-English question or choose a sample search to find matching customer cases.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Application & Modal Logic -->
+  <script>
+    const DEPT_CLUSTERS = {
+      "Card Services": 0,
+      "Transfers & Deposits": 1,
+      "Disputes, Fees & Refunds": 2,
+      "Account & Security": 3,
+      "Foreign Exchange": 4,
+      "Cash & ATM": 5
+    };
+
+    window.__constellationScene = {
+      targetX: 0,
+      targetY: 0,
+      scrollProgress: 0,
+      pulseEnergy: 0,
+      activeCluster: -1,
+      triggerPulse(clusterIdx = -1, intensity = 1.0) {
+        if (typeof clusterIdx === "number" && clusterIdx >= 0 && clusterIdx <= 5) {
+          this.activeCluster = clusterIdx;
+        }
+        this.pulseEnergy = Math.min(1.5, Math.max(this.pulseEnergy, Number(intensity) || 1.0));
+      }
+    };
+
+    function _updateSceneScroll() {
+      const maxScroll = Math.max(document.documentElement.scrollHeight - window.innerHeight, 1);
+      window.__constellationScene.scrollProgress = Math.min(Math.max(window.scrollY / maxScroll, 0), 1);
+    }
+
+    window.addEventListener("scroll", _updateSceneScroll, { passive: true });
+    window.addEventListener("resize", _updateSceneScroll, { passive: true });
+    window.addEventListener("pointermove", (e) => {
+      window.__constellationScene.targetX = (e.clientX / Math.max(window.innerWidth, 1) - 0.5) * 2.0;
+      window.__constellationScene.targetY = (e.clientY / Math.max(window.innerHeight, 1) - 0.5) * 2.0;
+    }, { passive: true });
+    _updateSceneScroll();
+
+    const CLASSIFY_EXAMPLES = {
+      dispute: "I was charged twice on my card statement for the same online purchase and would like a refund.",
+      card: "My replacement debit card has not arrived yet and I cannot activate it in the app.",
+      deposit: "My bank transfer deposit still has not shown up in my account balance after two days.",
+      atm: "The ATM swallowed my card and did not dispense the full amount of cash I requested.",
+      fx: "What exchange rate and fees apply when converting GBP to EUR on my account?",
+      security: "I forgot my app passcode and need help verifying my identity to sign back in."
+    };
+
+    const DEPT_DEFAULT_QUERIES = {
+      "Card Services": "card delivery activation",
+      "Transfers & Deposits": "deposit balance transfer",
+      "Disputes, Fees & Refunds": "charged twice refund fee",
+      "Account & Security": "verify identity passcode",
+      "Foreign Exchange": "exchange rate currency fee",
+      "Cash & ATM": "atm cash withdrawal"
+    };
+
+    const SEARCH_EXAMPLES = {
+      travel: { query: "currency fee while traveling abroad", department: "" },
+      deposit: { query: "unable to deposit paycheck into my balance", department: "Transfers & Deposits" },
+      stolen: { query: "money stolen and card taken", department: "" },
+      atm: { query: "machine gave me the wrong cash amount", department: "Cash & ATM" }
+    };
+
+    function escapeHtml(value) {
+      return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    async function loadDepartments() {
+      try {
+        const res = await fetch("/categories");
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data || !Array.isArray(data.categories) || data.categories.length === 0) return;
+
+        const select = document.getElementById("searchDept");
+        const previous = select.value;
+        select.innerHTML = '<option value="">All Departments</option>';
+        data.categories.forEach(item => {
+          const opt = document.createElement("option");
+          opt.value = item.department;
+          opt.textContent = item.department;
+          select.appendChild(opt);
+        });
+        if (data.categories.some(c => c.department === previous)) {
+          select.value = previous;
+        }
+
+        // Hydrate live counts & proportional queue load bars on the 6 desk cards
+        const maxCount = Math.max(...data.categories.map(c => Number(c.ticket_count || 0)), 1);
+        data.categories.forEach(item => {
+          const dept = item.department;
+          document.querySelectorAll("[data-dept-count]").forEach(el => {
+            if (el.getAttribute("data-dept-count") === dept) {
+              el.textContent = `${Number(item.ticket_count).toLocaleString()} cases`;
+            }
+          });
+          document.querySelectorAll("[data-dept-share]").forEach(el => {
+            if (el.getAttribute("data-dept-share") === dept) {
+              el.textContent = `${Number(item.share_pct).toFixed(1)}%`;
+            }
+          });
+          document.querySelectorAll("[data-dept-bar]").forEach(el => {
+            if (el.getAttribute("data-dept-bar") === dept) {
+              const pct = Math.max(12, Math.round((Number(item.ticket_count) / maxCount) * 100));
+              el.style.width = `${pct}%`;
+            }
+          });
+        });
+      } catch (_) {
+        // Keep built-in fallback department options if opened offline
+      }
+    }
+
+    function browseDepartmentQueue(department) {
+      openWorkspace("search");
+      document.getElementById("searchDept").value = department;
+      document.getElementById("searchQuery").value = DEPT_DEFAULT_QUERIES[department] || "help";
+      submitSearch();
+    }
+
+    function switchTab(tab) {
+      const isClassify = tab === "classify";
+      document.getElementById("tabBtnClassify").classList.toggle("active", isClassify);
+      document.getElementById("tabBtnClassify").setAttribute("aria-selected", String(isClassify));
+      document.getElementById("panelClassify").classList.toggle("active", isClassify);
+
+      document.getElementById("tabBtnSearch").classList.toggle("active", !isClassify);
+      document.getElementById("tabBtnSearch").setAttribute("aria-selected", String(!isClassify));
+      document.getElementById("panelSearch").classList.toggle("active", !isClassify);
+    }
+
+    function openWorkspace(tab = "classify", exampleKey = null) {
+      switchTab(tab);
+      document.getElementById("workspaceModal").classList.add("open");
+      document.body.classList.add("modal-open");
+      if (tab === "classify" && exampleKey) {
+        runClassifyExample(exampleKey);
+      } else if (tab === "search" && exampleKey) {
+        runSearchExample(exampleKey);
+      }
+    }
+
+    function closeWorkspace() {
+      document.getElementById("workspaceModal").classList.remove("open");
+      document.body.classList.remove("modal-open");
+    }
+
+    document.getElementById("workspaceModal").addEventListener("click", (e) => {
+      if (e.target.id === "workspaceModal") closeWorkspace();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeWorkspace();
+    });
+
+    let lastClassificationSummary = "";
+
+    function updateCharCount() {
+      const input = document.getElementById("ticketText");
+      const counter = document.getElementById("charCount");
+      if (input && counter) {
+        counter.textContent = `${input.value.length} / 5000`;
+      }
+    }
+
+    function clearTicketForm() {
+      const input = document.getElementById("ticketText");
+      if (input) input.value = "";
+      updateCharCount();
+      lastClassificationSummary = "";
+      const target = document.getElementById("classifyResult");
+      target.className = "placeholder";
+      target.textContent = "Enter a customer message or pick a quick example to see the recommended department, key phrases, and similar past cases.";
+      if (input) input.focus();
+    }
+
+    function clearSearchForm() {
+      const query = document.getElementById("searchQuery");
+      if (query) query.value = "";
+      document.getElementById("searchDept").value = "";
+      document.getElementById("searchTopK").value = "5";
+      const target = document.getElementById("searchResult");
+      target.className = "placeholder";
+      target.textContent = "Enter a plain-English question or choose a sample search to find matching customer cases.";
+      if (query) query.focus();
+    }
+
+    function copyRoutingSummary(btn) {
+      if (!lastClassificationSummary) return;
+      const done = () => {
+        if (!btn) return;
+        const orig = btn.textContent;
+        btn.textContent = "Copied";
+        setTimeout(() => { btn.textContent = orig; }, 1800);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(lastClassificationSummary).then(done).catch(() => {});
+        return;
+      }
+      const helper = document.createElement("textarea");
+      helper.value = lastClassificationSummary;
+      document.body.appendChild(helper);
+      helper.select();
+      try { document.execCommand("copy"); done(); } catch (_) {}
+      document.body.removeChild(helper);
+    }
+
+    function runClassifyExample(key) {
+      const text = CLASSIFY_EXAMPLES[key];
+      if (!text) return;
+      document.getElementById("ticketText").value = text;
+      updateCharCount();
+      submitClassification();
+    }
+
+    function runSearchExample(key) {
+      const ex = SEARCH_EXAMPLES[key];
+      if (!ex) return;
+      document.getElementById("searchQuery").value = ex.query;
+      document.getElementById("searchDept").value = ex.department;
+      submitSearch();
+    }
+
+    function showError(targetId, message) {
+      const el = document.getElementById(targetId);
+      el.className = "";
+      el.innerHTML = "";
+      const box = document.createElement("div");
+      box.className = "error-box";
+      box.textContent = message;
+      el.appendChild(box);
+    }
+
+    function buildCasesHtml(items) {
+      if (!items || items.length === 0) {
+        return '<div class="placeholder" style="padding:10px 0;">No closely matching past cases found. Try broader everyday wording.</div>';
+      }
+      return `<div class="case-list">${items.map(item => {
+        const pct = Math.min(100, Math.max(0, Math.round(Number(item.similarity_score) * 100)));
+        return `
+          <div class="case-item">
+            <div class="case-text">${escapeHtml(item.text)}</div>
+            <div class="case-meta">
+              <div class="case-tags">
+                <strong style="color:var(--brand);">${escapeHtml(item.department)}</strong>
+                <span>&middot;</span>
+                <span>${escapeHtml(item.topic)}</span>
+              </div>
+              <span class="match-wrap">
+                <span class="match-bar"><span class="match-bar-fill" style="width:${pct}%;"></span></span>
+                ${pct}% match
+              </span>
+            </div>
+          </div>
+        `;
+      }).join("")}</div>`;
+    }
+
+    function renderClassification(data) {
+      const confPct = Math.round(Number(data.confidence) * 100);
+      const level = String(data.confidence_level || "Low");
+      const badgeClass = level === "High" ? "badge-high" : level === "Medium" ? "badge-medium" : "badge-low";
+
+      const phraseHtml = Array.isArray(data.key_terms) && data.key_terms.length > 0
+        ? `<div class="phrase-list">${data.key_terms.map(t => `<span class="phrase-pill">${escapeHtml(t.term)}</span>`).join("")}</div>`
+        : '<div class="placeholder" style="padding:4px 0;">No standout keywords identified.</div>';
+
+      const topProbs = (data.all_probabilities || []).slice(0, 4);
+      const probsHtml = topProbs.map((row, idx) => {
+        const pct = Math.min(100, Math.max(0, Math.round(Number(row.probability) * 100)));
+        return `
+          <div class="prob-row">
+            <span class="prob-name">${escapeHtml(row.department)}</span>
+            <span class="prob-track"><span class="prob-fill ${idx === 0 ? "" : "muted"}" style="width:${pct}%; display:block;"></span></span>
+            <span class="prob-pct">${pct}%</span>
+          </div>
+        `;
+      }).join("");
+
+      const termsText = Array.isArray(data.key_terms) && data.key_terms.length > 0
+        ? data.key_terms.map(t => t.term).join(", ")
+        : "None";
+      lastClassificationSummary = `Department: ${data.department} | Confidence: ${level} (${confPct}%) | Key Phrases: ${termsText}`;
+
+      const target = document.getElementById("classifyResult");
+      target.className = "";
+      target.innerHTML = `
+        <div class="output-header">
+          <div>
+            <div class="output-kicker">Recommended Department</div>
+            <div class="output-title">${escapeHtml(data.department)}</div>
+          </div>
+          <div class="output-actions">
+            <span class="badge ${badgeClass}">${escapeHtml(level)} Confidence (${confPct}%)</span>
+            <button type="button" class="btn-copy" onclick="copyRoutingSummary(this)">Copy Summary</button>
+          </div>
+        </div>
+
+        <div class="sub-heading">Key Phrases Matched</div>
+        ${phraseHtml}
+
+        <div class="sub-heading">Department Match Breakdown</div>
+        <div class="prob-list">${probsHtml}</div>
+
+        <div class="sub-heading">Similar Past Cases</div>
+        ${buildCasesHtml(data.similar_tickets)}
+      `;
+
+      const clusterIdx = Object.prototype.hasOwnProperty.call(DEPT_CLUSTERS, data.department)
+        ? DEPT_CLUSTERS[data.department]
+        : -1;
+      window.__constellationScene.triggerPulse(clusterIdx, 1.0);
+    }
+
+    function renderSearchResults(data) {
+      const count = Number(data.count || 0);
+      const filterText = data.department_filter ? ` in ${escapeHtml(data.department_filter)}` : "";
+      const summary = count === 0
+        ? `No matching cases found${filterText}`
+        : `${count} matching ${count === 1 ? "case" : "cases"} found${filterText}`;
+
+      const target = document.getElementById("searchResult");
+      target.className = "";
+      target.innerHTML = `
+        <div class="output-header">
+          <div>
+            <div class="output-kicker">Search Results</div>
+            <div class="output-title">${summary}</div>
+          </div>
+        </div>
+        ${buildCasesHtml(data.results)}
+      `;
+
+      const clusterIdx = data.department_filter && Object.prototype.hasOwnProperty.call(DEPT_CLUSTERS, data.department_filter)
+        ? DEPT_CLUSTERS[data.department_filter]
+        : (data.results && data.results.length > 0 && Object.prototype.hasOwnProperty.call(DEPT_CLUSTERS, data.results[0].department)
+          ? DEPT_CLUSTERS[data.results[0].department]
+          : -1);
+      window.__constellationScene.triggerPulse(clusterIdx, 1.0);
+    }
+
+    async function submitClassification() {
+      const text = document.getElementById("ticketText").value.trim();
+      if (text.length < 3) {
+        showError("classifyResult", "Please enter at least a few words describing the customer issue.");
+        return;
+      }
+
+      const btn = document.getElementById("classifyBtn");
+      btn.disabled = true;
+      btn.textContent = "Routing...";
+
+      try {
+        const res = await fetch("/classify", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text, top_k_similar: 3, top_k_terms: 5 })
+        });
+        if (!res.ok) {
+          throw new Error("We could not route that message right now. Please enter a short customer message and try again.");
+        }
+        const data = await res.json();
+        renderClassification(data);
+      } catch (err) {
+        showError(
+          "classifyResult",
+          err && err.message ? err.message : "Could not connect to the service. Please make sure the app is running."
+        );
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Route Ticket";
+      }
+    }
+
+    async function submitSearch() {
+      const query = document.getElementById("searchQuery").value.trim();
+      if (query.length < 2) {
+        showError("searchResult", "Please enter a short question or phrase to search.");
+        return;
+      }
+
+      const department = document.getElementById("searchDept").value || null;
+      const top_k = Number(document.getElementById("searchTopK").value);
+      const btn = document.getElementById("searchBtn");
+      btn.disabled = true;
+      btn.textContent = "Searching...";
+
+      try {
+        const res = await fetch("/search", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ query, top_k, department })
+        });
+        if (!res.ok) {
+          throw new Error("We could not run that search right now. Please check your search wording and try again.");
+        }
+        const data = await res.json();
+        renderSearchResults(data);
+      } catch (err) {
+        showError(
+          "searchResult",
+          err && err.message ? err.message : "Could not connect to the service. Please make sure the app is running."
+        );
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Search Cases";
+      }
+    }
+
+    document.getElementById("ticketText").addEventListener("input", updateCharCount);
+    updateCharCount();
+
+    document.getElementById("classifyForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      submitClassification();
+    });
+
+    document.getElementById("searchForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      submitSearch();
+    });
+
+    const heroQuickSearchForm = document.getElementById("heroQuickSearchForm");
+    if (heroQuickSearchForm) {
+      heroQuickSearchForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const q = document.getElementById("heroQuickSearch").value.trim();
+        openWorkspace("search");
+        if (!q) {
+          document.getElementById("searchQuery").focus();
+          return;
+        }
+        document.getElementById("searchQuery").value = q;
+        document.getElementById("searchDept").value = "";
+        submitSearch();
+      });
+    }
+
+    loadDepartments();
+  </script>
+
+  <!-- Full-Page Razor-Sharp 3D Real-World Support Objects & Higgs Field -->
+  <script type="module">
+    const canvas = document.getElementById("constellationBgCanvas");
+    const sceneState = window.__constellationScene || {
+      targetX: 0,
+      targetY: 0,
+      scrollProgress: 0,
+      pulseEnergy: 0,
+      activeCluster: -1,
+    };
+
+    const FOLDER_COUNT = 6;
+    const FIELD_CENTER_X = 0.65;
+    const FIELD_BASE_Y = -1.72;
+    const TROUGH_RADIUS = 3.25;
+
+    // Sculpted Mexican-hat Higgs potential surface: V(r) = -a*r^2 + b*r^4
+    function higgsHeight(x, z, t = 0, pulse = 0, activeX = 0, activeZ = 0) {
+      const r2 = (x * x + z * z) / 6.8;
+      const bowl = (0.36 * r2 * r2 - 1.18 * r2) * 0.92 + 0.56;
+      const breath = 0.045 * Math.sin(Math.sqrt(x * x + z * z) * 1.45 - t * 0.85);
+      let ripple = 0;
+      if (pulse > 0.005) {
+        const dx = x - activeX;
+        const dz = z - activeZ;
+        const d = Math.sqrt(dx * dx + dz * dz);
+        ripple = pulse * 0.24 * Math.exp(-d * 0.65) * Math.cos(d * 3.8 - (1 - pulse) * 8.0);
+      }
+      return bowl + breath + ripple;
+    }
+
+    // Smooth 4-stage camera choreography orbiting the Higgs field & real-world objects
+    const CAMERA_KEYFRAMES = [
+      { p: 0.00, pos: [0.35, 2.15, 7.65], look: [0.65, -0.35, 0.0] },
+      { p: 0.35, pos: [4.35, 2.85, 5.45], look: [0.70, -0.55, 0.0] },
+      { p: 0.70, pos: [0.65, 5.95, 4.35], look: [0.65, -0.65, 0.0] },
+      { p: 1.00, pos: [-3.25, 2.25, 6.35], look: [0.75, -0.45, 0.0] },
+    ];
+
+    function sampleCameraPose(scrollP) {
+      const p = Math.min(Math.max(scrollP, 0), 1);
+      let a = CAMERA_KEYFRAMES[0];
+      let b = CAMERA_KEYFRAMES[CAMERA_KEYFRAMES.length - 1];
+      for (let i = 0; i < CAMERA_KEYFRAMES.length - 1; i++) {
+        if (p >= CAMERA_KEYFRAMES[i].p && p <= CAMERA_KEYFRAMES[i + 1].p) {
+          a = CAMERA_KEYFRAMES[i];
+          b = CAMERA_KEYFRAMES[i + 1];
+          break;
+        }
+      }
+      const span = Math.max(b.p - a.p, 1e-6);
+      const u = Math.min(Math.max((p - a.p) / span, 0), 1);
+      const e = u * u * (3 - 2 * u);
+      return {
+        pos: [
+          a.pos[0] + (b.pos[0] - a.pos[0]) * e,
+          a.pos[1] + (b.pos[1] - a.pos[1]) * e,
+          a.pos[2] + (b.pos[2] - a.pos[2]) * e,
+        ],
+        look: [
+          a.look[0] + (b.look[0] - a.look[0]) * e,
+          a.look[1] + (b.look[1] - a.look[1]) * e,
+          a.look[2] + (b.look[2] - a.look[2]) * e,
+        ],
+      };
+    }
+
+    function mulberry32(seed) {
+      let a = seed >>> 0;
+      return function () {
+        a |= 0;
+        a = (a + 0x6d2b79f5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    // Folder rim angles (6 departments balanced around the Higgs potential minimum ring)
+    const FOLDER_LAYOUT = Array.from({ length: FOLDER_COUNT }, (_, idx) => {
+      const ang = idx * (Math.PI * 2 / FOLDER_COUNT) - 0.38;
+      const x = Math.cos(ang) * TROUGH_RADIUS;
+      const z = Math.sin(ang) * (TROUGH_RADIUS * 0.86);
+      return { idx, ang, x, z };
+    });
+
+    // High-resolution crisp procedural textures (zero blur at any viewing angle)
+    function makeCanvasTexture(THREE, width, height, drawFn, maxAniso) {
+      const c = document.createElement("canvas");
+      c.width = width;
+      c.height = height;
+      const g = c.getContext("2d");
+      drawFn(g, width, height);
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = maxAniso;
+      tex.minFilter = THREE.LinearMipmapLinearFilter;
+      tex.magFilter = THREE.LinearFilter;
+      tex.generateMipmaps = true;
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    function createDocumentTexture(THREE, maxAniso, variant = 0) {
+      return makeCanvasTexture(THREE, 512, 640, (g, w, h) => {
+        g.fillStyle = "#fffefb";
+        g.fillRect(0, 0, w, h);
+
+        // Crisp hairline page border
+        g.strokeStyle = "#cbc3b4";
+        g.lineWidth = 4;
+        g.strokeRect(2, 2, w - 4, h - 4);
+
+        // Letterhead strip
+        g.fillStyle = "#14533c";
+        g.fillRect(42, 42, 46, 46);
+        g.fillStyle = "#14533c";
+        g.fillRect(108, 48, 210, 14);
+        g.fillStyle = "#95a39b";
+        g.fillRect(108, 72, 130, 8);
+
+        // Header divider
+        g.fillStyle = "#dcd6ca";
+        g.fillRect(42, 114, w - 84, 3);
+
+        // Terracotta section marker
+        g.fillStyle = "#b4532a";
+        g.fillRect(42, 144, 96, 10);
+
+        // Crisp ruled text lines
+        const rows = [184, 216, 248, 280, 332, 364, 396, 428, 460];
+        rows.forEach((y, i) => {
+          const lineW = (i === 3 || i === 8) ? (w - 190) : (w - 84 - ((i + variant) % 3) * 28);
+          g.fillStyle = i % 4 === 0 ? "#2c3832" : "#6c7871";
+          g.fillRect(42, y, lineW, i % 4 === 0 ? 11 : 8);
+        });
+
+        // Subtle summary box
+        g.fillStyle = "#f4f0e7";
+        g.fillRect(42, 502, w - 84, 72);
+        g.strokeStyle = "#dcd6ca";
+        g.lineWidth = 2;
+        g.strokeRect(42, 502, w - 84, 72);
+        g.fillStyle = "#14533c";
+        g.fillRect(62, 524, 140, 10);
+        g.fillStyle = "#b4532a";
+        g.fillRect(w - 142, 524, 78, 26);
+        g.fillStyle = "#7b867f";
+        g.fillRect(62, 548, 200, 8);
+      }, maxAniso);
+    }
+
+    function createEnvelopeTexture(THREE, maxAniso) {
+      return makeCanvasTexture(THREE, 512, 320, (g, w, h) => {
+        g.fillStyle = "#faf6ed";
+        g.fillRect(0, 0, w, h);
+        g.strokeStyle = "#b9b09f";
+        g.lineWidth = 4;
+        g.strokeRect(2, 2, w - 4, h - 4);
+
+        // V-flap crisp fold lines
+        g.strokeStyle = "#b9b09f";
+        g.lineWidth = 3;
+        g.beginPath();
+        g.moveTo(0, 0);
+        g.lineTo(w * 0.5, h * 0.56);
+        g.lineTo(w, 0);
+        g.stroke();
+
+        // Lower fold diagonals
+        g.strokeStyle = "#d9d1c2";
+        g.lineWidth = 2;
+        g.beginPath();
+        g.moveTo(0, h);
+        g.lineTo(w * 0.36, h * 0.41);
+        g.moveTo(w, h);
+        g.lineTo(w * 0.64, h * 0.41);
+        g.stroke();
+
+        // Postage stamp (Forest Emerald)
+        g.fillStyle = "#e6f0ec";
+        g.fillRect(w - 92, 28, 62, 74);
+        g.strokeStyle = "#14533c";
+        g.lineWidth = 3;
+        g.strokeRect(w - 92, 28, 62, 74);
+        g.fillStyle = "#14533c";
+        g.fillRect(w - 76, 48, 30, 30);
+
+        // Address lines
+        g.fillStyle = "#5c6861";
+        g.fillRect(58, 214, 150, 9);
+        g.fillStyle = "#8a948e";
+        g.fillRect(58, 236, 198, 7);
+        g.fillRect(58, 256, 128, 7);
+
+        // Terracotta seal dot at flap point
+        g.fillStyle = "#b4532a";
+        g.beginPath();
+        g.arc(w * 0.5, h * 0.56, 15, 0, Math.PI * 2);
+        g.fill();
+      }, maxAniso);
+    }
+
+    function createCardTexture(THREE, maxAniso) {
+      return makeCanvasTexture(THREE, 512, 320, (g, w, h) => {
+        g.fillStyle = "#14533c";
+        g.fillRect(0, 0, w, h);
+
+        // Clean geometric accent stripe (no gradients)
+        g.fillStyle = "#0f3f2d";
+        g.fillRect(0, h - 78, w, 78);
+        g.fillStyle = "#b4532a";
+        g.fillRect(w - 86, 0, 86, 14);
+
+        // Crisp card border
+        g.strokeStyle = "#0b3123";
+        g.lineWidth = 4;
+        g.strokeRect(2, 2, w - 4, h - 4);
+
+        // Metallic warm-sand EMV chip
+        g.fillStyle = "#dfd1ad";
+        g.fillRect(52, 108, 74, 56);
+        g.strokeStyle = "#9b8c66";
+        g.lineWidth = 3;
+        g.strokeRect(52, 108, 74, 56);
+        g.beginPath();
+        g.moveTo(52, 136);
+        g.lineTo(126, 136);
+        g.moveTo(89, 108);
+        g.lineTo(89, 164);
+        g.stroke();
+
+        // Contactless wave arcs
+        g.strokeStyle = "#c9dfd5";
+        g.lineWidth = 3.5;
+        for (const r of [14, 24, 34]) {
+          g.beginPath();
+          g.arc(154, 136, r, -0.58, 0.58);
+          g.stroke();
+        }
+
+        // Masked card digit bars
+        g.fillStyle = "#e8f0ec";
+        for (let grp = 0; grp < 4; grp++) {
+          g.fillRect(52 + grp * 98, 206, 70, 12);
+        }
+
+        // Cardholder & brand mark bars
+        g.fillStyle = "#b8cec4";
+        g.fillRect(52, 266, 150, 9);
+        g.fillStyle = "#f7f5f0";
+        g.beginPath();
+        g.arc(w - 86, 272, 17, 0, Math.PI * 2);
+        g.fill();
+        g.fillStyle = "#b4532a";
+        g.beginPath();
+        g.arc(w - 64, 272, 17, 0, Math.PI * 2);
+        g.fill();
+      }, maxAniso);
+    }
+
+    function createReceiptTexture(THREE, maxAniso) {
+      return makeCanvasTexture(THREE, 384, 580, (g, w, h) => {
+        g.fillStyle = "#fffefb";
+        g.fillRect(0, 0, w, h);
+        g.strokeStyle = "#c8c0b1";
+        g.lineWidth = 4;
+        g.strokeRect(2, 2, w - 4, h - 4);
+
+        // Receipt header
+        g.fillStyle = "#14533c";
+        g.fillRect(36, 36, w - 72, 18);
+        g.fillStyle = "#8a948e";
+        g.fillRect(88, 72, w - 176, 8);
+
+        // Dashed divider
+        g.strokeStyle = "#bdb4a4";
+        g.lineWidth = 2;
+        g.setLineDash([8, 6]);
+        g.beginPath();
+        g.moveTo(32, 108);
+        g.lineTo(w - 32, 108);
+        g.stroke();
+        g.setLineDash([]);
+
+        // Line items
+        const rows = [148, 190, 232, 274, 316, 358];
+        rows.forEach((y, i) => {
+          g.fillStyle = "#48554e";
+          g.fillRect(36, y, 165 - (i % 3) * 22, 9);
+          g.fillStyle = "#1c2420";
+          g.fillRect(w - 102, y, 66, 9);
+        });
+
+        // Total bar (Terracotta accent)
+        g.fillStyle = "#dcd6ca";
+        g.fillRect(32, 404, w - 64, 3);
+        g.fillStyle = "#14533c";
+        g.fillRect(36, 428, 92, 14);
+        g.fillStyle = "#b4532a";
+        g.fillRect(w - 122, 424, 86, 22);
+
+        // Barcode stripes
+        for (let x = 58; x < w - 58; x += 10) {
+          g.fillStyle = "#2b3530";
+          const bw = (x * 7) % 3 === 0 ? 5 : 2.5;
+          g.fillRect(x, 488, bw, 52);
+        }
+      }, maxAniso);
+    }
+
+    // Crisp HiDPI 2D Canvas fallback (if WebGL is unavailable)
+    function runFallback2D() {
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+
+      const props = [
+        { type: "doc", ang: 0.25, r: 2.35, yOff: 0.65, speed: 0.16 },
+        { type: "doc", ang: 1.45, r: 2.95, yOff: 0.95, speed: 0.12 },
+        { type: "doc", ang: 2.70, r: 2.55, yOff: 0.45, speed: 0.14 },
+        { type: "doc", ang: 4.10, r: 3.10, yOff: 0.72, speed: 0.11 },
+        { type: "env", ang: 0.85, r: 3.45, yOff: 0.35, speed: 0.15 },
+        { type: "env", ang: 3.35, r: 2.85, yOff: 0.85, speed: 0.13 },
+        { type: "card", ang: 5.20, r: 2.25, yOff: 0.55, speed: 0.17 },
+      ];
+
+      let curX = 0, curY = 0, curScroll = 0;
+      let lastTime = performance.now();
+
+      function project(x, y, z, w, h, rotY, rotX, dist) {
+        const cx = x - FIELD_CENTER_X;
+        const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+        const x1 = cx * cosY - z * sinY;
+        const z1 = cx * sinY + z * cosY;
+        const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+        const y2 = y * cosX - z1 * sinX;
+        const z2 = y * sinX + z1 * cosX;
+        const scale = (Math.min(w, h) * 0.95) / Math.max(dist + z2, 2.0);
+        return [w * 0.56 + x1 * scale, h * 0.52 - y2 * scale, scale];
+      }
+
+      function render(now) {
+        const dt = Math.min(Math.max((now - lastTime) * 0.001, 0.001), 0.1);
+        lastTime = now;
+        const t = now * 0.001;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+          canvas.width = Math.floor(w * dpr);
+          canvas.height = Math.floor(h * dpr);
+        }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+
+        curX += (sceneState.targetX * 0.15 - curX) * 0.05;
+        curY += (sceneState.targetY * 0.08 - curY) * 0.05;
+        curScroll += (sceneState.scrollProgress - curScroll) * 0.06;
+        sceneState.pulseEnergy *= Math.exp(-dt * 1.9);
+        if (sceneState.pulseEnergy < 0.002) sceneState.pulseEnergy = 0;
+
+        const rotY = -0.18 + curScroll * 0.9 + curX;
+        const rotX = 0.34 + Math.sin(curScroll * Math.PI) * 0.25 + curY;
+        const dist = 8.4;
+
+        // Higgs concentric contour rings
+        ctx.strokeStyle = "rgba(138, 130, 117, 0.26)";
+        ctx.lineWidth = 1;
+        for (const rad of [0.8, 1.5, 2.2, 2.9, 3.6, 4.3]) {
+          ctx.beginPath();
+          for (let i = 0; i <= 48; i++) {
+            const ang = (i / 48) * Math.PI * 2;
+            const lx = Math.cos(ang) * rad;
+            const lz = Math.sin(ang) * rad;
+            const ly = FIELD_BASE_Y + higgsHeight(lx, lz, t);
+            const [sx, sy] = project(lx + FIELD_CENTER_X, ly, lz, w, h, rotY, rotX, dist);
+            if (i === 0) ctx.moveTo(sx, sy);
+            else ctx.lineTo(sx, sy);
+          }
+          ctx.stroke();
+        }
+
+        // 6 standing folders with emerald/terracotta tabs
+        for (const f of FOLDER_LAYOUT) {
+          const fy = FIELD_BASE_Y + higgsHeight(f.x, f.z, t) + 0.34;
+          const [sx, sy, sc] = project(f.x + FIELD_CENTER_X, fy, f.z, w, h, rotY, rotX, dist);
+          const fw = sc * 0.72, fh = sc * 0.52;
+          const isAct = f.idx === sceneState.activeCluster;
+          ctx.fillStyle = "#eae3d4";
+          ctx.strokeStyle = isAct ? "#b4532a" : "#14533c";
+          ctx.lineWidth = 1.4;
+          ctx.fillRect(sx - fw / 2, sy - fh / 2, fw, fh);
+          ctx.strokeRect(sx - fw / 2, sy - fh / 2, fw, fh);
+          ctx.fillStyle = isAct ? "#b4532a" : "#14533c";
+          ctx.fillRect(sx - fw / 2, sy - fh / 2 - fh * 0.2, fw * 0.38, fh * 0.2);
+          ctx.fillStyle = "#fffefb";
+          ctx.fillRect(sx - fw * 0.38, sy - fh * 0.36, fw * 0.76, fh * 0.3);
+        }
+
+        // Floating crisp document sheets, envelopes & card
+        for (const p of props) {
+          const a = p.ang + t * p.speed;
+          const lx = Math.cos(a) * p.r;
+          const lz = Math.sin(a) * p.r * 0.85;
+          const ly = FIELD_BASE_Y + higgsHeight(lx, lz, t) + p.yOff + Math.sin(t * 1.4 + p.ang) * 0.12;
+          const [sx, sy, sc] = project(lx + FIELD_CENTER_X, ly, lz, w, h, rotY, rotX, dist);
+          if (p.type === "doc") {
+            const dw = sc * 0.44, dh = sc * 0.58;
+            ctx.fillStyle = "#fffefb";
+            ctx.strokeStyle = "#14533c";
+            ctx.lineWidth = 1.1;
+            ctx.fillRect(sx - dw / 2, sy - dh / 2, dw, dh);
+            ctx.strokeRect(sx - dw / 2, sy - dh / 2, dw, dh);
+            ctx.fillStyle = "#14533c";
+            ctx.fillRect(sx - dw * 0.36, sy - dh * 0.34, dw * 0.72, 2.2);
+            ctx.fillStyle = "#8a948e";
+            ctx.fillRect(sx - dw * 0.36, sy - dh * 0.14, dw * 0.65, 1.5);
+            ctx.fillRect(sx - dw * 0.36, sy + dh * 0.02, dw * 0.56, 1.5);
+          } else if (p.type === "env") {
+            const ew = sc * 0.56, eh = sc * 0.36;
+            ctx.fillStyle = "#faf6ed";
+            ctx.strokeStyle = "#8a8275";
+            ctx.lineWidth = 1.1;
+            ctx.fillRect(sx - ew / 2, sy - eh / 2, ew, eh);
+            ctx.strokeRect(sx - ew / 2, sy - eh / 2, ew, eh);
+            ctx.beginPath();
+            ctx.moveTo(sx - ew / 2, sy - eh / 2);
+            ctx.lineTo(sx, sy + eh * 0.08);
+            ctx.lineTo(sx + ew / 2, sy - eh / 2);
+            ctx.stroke();
+          } else {
+            const cw = sc * 0.58, ch = sc * 0.38;
+            ctx.fillStyle = "#14533c";
+            ctx.fillRect(sx - cw / 2, sy - ch / 2, cw, ch);
+            ctx.fillStyle = "#dfd1ad";
+            ctx.fillRect(sx - cw * 0.34, sy - ch * 0.1, cw * 0.18, ch * 0.24);
+          }
+        }
+
+        requestAnimationFrame(render);
+      }
+      requestAnimationFrame(render);
+    }
+
+    async function initThreeHiggsDesk() {
+      const THREE = await import("https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.min.js");
+
+      const renderer = new THREE.WebGLRenderer({
+        canvas,
+        antialias: true,
+        alpha: true,
+        powerPreference: "high-performance",
+      });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setClearColor(0x000000, 0);
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+      const maxAniso = Math.min(16, renderer.capabilities.getMaxAnisotropy());
+      const scene = new THREE.Scene();
+
+      // Clean studio lighting — zero fog, zero blur
+      scene.add(new THREE.HemisphereLight(0xfffefb, 0xe4ddd0, 1.35));
+      const keyLight = new THREE.DirectionalLight(0xffffff, 1.05);
+      keyLight.position.set(6, 10, 8);
+      scene.add(keyLight);
+      const rimLight = new THREE.DirectionalLight(0xf3ece0, 0.52);
+      rimLight.position.set(-6, -2, 6);
+      scene.add(rimLight);
+
+      const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+      camera.position.set(0.35, 2.15, 7.65);
+      const lookTarget = new THREE.Vector3(0.65, -0.35, 0.0);
+      camera.lookAt(lookTarget);
+
+      const worldGroup = new THREE.Group();
+      worldGroup.position.set(FIELD_CENTER_X, 0, 0);
+      scene.add(worldGroup);
+
+      // Shared crisp high-resolution textures
+      const docTexA = createDocumentTexture(THREE, maxAniso, 0);
+      const docTexB = createDocumentTexture(THREE, maxAniso, 1);
+      const envTex = createEnvelopeTexture(THREE, maxAniso);
+      const cardTex = createCardTexture(THREE, maxAniso);
+      const receiptTex = createReceiptTexture(THREE, maxAniso);
+
+      // Layer 1: Sculpted 3D Higgs Potential Contour Field
+      const RINGS = 11;
+      const SEGS = 64;
+      const MAX_R = 4.6;
+      const RADIALS = 16;
+
+      const ringLines = [];
+      for (let ri = 0; ri < RINGS; ri++) {
+        const rad = 0.45 + (ri / (RINGS - 1)) * (MAX_R - 0.45);
+        const pos = new Float32Array((SEGS + 1) * 3);
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+        const isTrough = Math.abs(rad - TROUGH_RADIUS) < 0.35;
+        const mat = new THREE.LineBasicMaterial({
+          color: isTrough ? 0x14533c : 0x9e9587,
+          transparent: true,
+          opacity: isTrough ? 0.32 : 0.21,
+        });
+        const line = new THREE.Line(geo, mat);
+        worldGroup.add(line);
+        ringLines.push({ rad, geo, pos });
+      }
+
+      const radialLines = [];
+      for (let ai = 0; ai < RADIALS; ai++) {
+        const ang = (ai / RADIALS) * Math.PI * 2;
+        const steps = 28;
+        const pos = new Float32Array((steps + 1) * 3);
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+        const mat = new THREE.LineBasicMaterial({
+          color: 0xa69d8e,
+          transparent: true,
+          opacity: 0.16,
+        });
+        const line = new THREE.Line(geo, mat);
+        worldGroup.add(line);
+        radialLines.push({ ang, steps, geo, pos });
+      }
+
+      function updateHiggsField(t, pulse, activeX, activeZ) {
+        for (const r of ringLines) {
+          for (let s = 0; s <= SEGS; s++) {
+            const ang = (s / SEGS) * Math.PI * 2;
+            const x = Math.cos(ang) * r.rad;
+            const z = Math.sin(ang) * r.rad;
+            const y = FIELD_BASE_Y + higgsHeight(x, z, t, pulse, activeX, activeZ);
+            r.pos[s * 3] = x;
+            r.pos[s * 3 + 1] = y;
+            r.pos[s * 3 + 2] = z;
+          }
+          r.geo.attributes.position.needsUpdate = true;
+        }
+        for (const radLine of radialLines) {
+          const ca = Math.cos(radLine.ang);
+          const sa = Math.sin(radLine.ang);
+          for (let k = 0; k <= radLine.steps; k++) {
+            const rr = 0.25 + (k / radLine.steps) * (MAX_R - 0.25);
+            const x = ca * rr;
+            const z = sa * rr;
+            const y = FIELD_BASE_Y + higgsHeight(x, z, t, pulse, activeX, activeZ);
+            radLine.pos[k * 3] = x;
+            radLine.pos[k * 3 + 1] = y;
+            radLine.pos[k * 3 + 2] = z;
+          }
+          radLine.geo.attributes.position.needsUpdate = true;
+        }
+      }
+
+      // Reusable helper for crisp architectural edge outlines on any box
+      function addSharpEdges(mesh, color = 0x14533c, opacity = 0.36) {
+        const edges = new THREE.LineSegments(
+          new THREE.EdgesGeometry(mesh.geometry),
+          new THREE.LineBasicMaterial({ color, transparent: true, opacity })
+        );
+        mesh.add(edges);
+        return edges;
+      }
+
+      // Layer 2: 6 Real-World 3D Standing Department Folders along the Higgs Trough
+      const folderBackGeo = new THREE.BoxGeometry(1.06, 0.78, 0.032);
+      const folderFrontGeo = new THREE.BoxGeometry(1.06, 0.60, 0.032);
+      const folderTabGeo = new THREE.BoxGeometry(0.40, 0.14, 0.032);
+      const folderSheetGeo = new THREE.BoxGeometry(0.88, 0.68, 0.014);
+
+      const folderBackMat = new THREE.MeshStandardMaterial({
+        color: 0xeae3d4,
+        roughness: 0.78,
+        metalness: 0.0,
+      });
+      const folderFrontMat = new THREE.MeshStandardMaterial({
+        color: 0xf4efe5,
+        roughness: 0.74,
+        metalness: 0.0,
+      });
+      const sheetSideMat = new THREE.MeshStandardMaterial({ color: 0xf4efe5, roughness: 0.85 });
+      const sheetFaceMatA = new THREE.MeshStandardMaterial({ map: docTexA, roughness: 0.68 });
+      const sheetFaceMatB = new THREE.MeshStandardMaterial({ map: docTexB, roughness: 0.68 });
+      const sheetMatsA = [sheetSideMat, sheetSideMat, sheetSideMat, sheetSideMat, sheetFaceMatA, sheetFaceMatA];
+      const sheetMatsB = [sheetSideMat, sheetSideMat, sheetSideMat, sheetSideMat, sheetFaceMatB, sheetFaceMatB];
+
+      const folders = [];
+      for (const fl of FOLDER_LAYOUT) {
+        const group = new THREE.Group();
+
+        const back = new THREE.Mesh(folderBackGeo, folderBackMat);
+        back.position.set(0, 0.39, -0.055);
+        addSharpEdges(back, 0x7b7365, 0.42);
+        group.add(back);
+
+        const tabMat = new THREE.MeshStandardMaterial({ color: 0x14533c, roughness: 0.55 });
+        const tab = new THREE.Mesh(folderTabGeo, tabMat);
+        tab.position.set(-0.30 + (fl.idx % 2) * 0.18, 0.84, -0.055);
+        const tabEdges = addSharpEdges(tab, 0x0f3f2d, 0.48);
+        group.add(tab);
+
+        // Two crisp ruled document sheets peeking out inside the folder
+        const s1 = new THREE.Mesh(folderSheetGeo, sheetMatsA);
+        s1.position.set(-0.02, 0.46, -0.015);
+        s1.rotation.z = 0.03;
+        addSharpEdges(s1, 0xbab1a1, 0.42);
+        group.add(s1);
+
+        const s2 = new THREE.Mesh(folderSheetGeo, sheetMatsB);
+        s2.position.set(0.03, 0.51, 0.012);
+        s2.rotation.z = -0.025;
+        addSharpEdges(s2, 0xbab1a1, 0.42);
+        group.add(s2);
+
+        const front = new THREE.Mesh(folderFrontGeo, folderFrontMat);
+        front.position.set(0, 0.30, 0.058);
+        front.rotation.x = 0.06;
+        const frontEdges = addSharpEdges(front, 0x14533c, 0.34);
+        group.add(front);
+
+        group.position.set(fl.x, FIELD_BASE_Y + higgsHeight(fl.x, fl.z), fl.z);
+        group.rotation.y = Math.atan2(-fl.x, -fl.z) * 0.55;
+        worldGroup.add(group);
+        folders.push({ ...fl, group, tabMat, tabEdges, frontEdges });
+      }
+
+      // Layer 3: Floating Real-World 3D Documents, Envelopes, Payment Cards & Receipts
+      const rand = mulberry32(20261229);
+      const floatingObjects = [];
+
+      const docGeo = new THREE.BoxGeometry(0.58, 0.76, 0.016);
+      const envGeo = new THREE.BoxGeometry(0.76, 0.48, 0.022);
+      const cardGeo = new THREE.BoxGeometry(0.84, 0.53, 0.026);
+      const receiptGeo = new THREE.BoxGeometry(0.46, 0.70, 0.016);
+
+      const envEdgeMat = new THREE.MeshStandardMaterial({ color: 0xede6d8, roughness: 0.75 });
+      const envFaceMat = new THREE.MeshStandardMaterial({ map: envTex, roughness: 0.65 });
+      const envMats = [envEdgeMat, envEdgeMat, envEdgeMat, envEdgeMat, envFaceMat, envFaceMat];
+
+      const cardSideMat = new THREE.MeshStandardMaterial({ color: 0x0f3f2d, roughness: 0.42, metalness: 0.12 });
+      const cardFaceMat = new THREE.MeshStandardMaterial({ map: cardTex, roughness: 0.38, metalness: 0.12 });
+      const cardMats = [cardSideMat, cardSideMat, cardSideMat, cardSideMat, cardFaceMat, cardFaceMat];
+
+      const recSideMat = new THREE.MeshStandardMaterial({ color: 0xf1ece2, roughness: 0.80 });
+      const recFaceMat = new THREE.MeshStandardMaterial({ map: receiptTex, roughness: 0.68 });
+      const recMats = [recSideMat, recSideMat, recSideMat, recSideMat, recFaceMat, recFaceMat];
+
+      // 14 Crisp 3D Document Sheets orbiting the Higgs field
+      for (let i = 0; i < 14; i++) {
+        const mesh = new THREE.Mesh(docGeo, i % 2 === 0 ? sheetMatsA : sheetMatsB);
+        addSharpEdges(mesh, 0x14533c, 0.28);
+        worldGroup.add(mesh);
+        floatingObjects.push({
+          mesh,
+          baseAngle: (i / 14) * Math.PI * 2 + (rand() - 0.5) * 0.28,
+          radius: 1.55 + rand() * 2.55,
+          yOff: 0.85 + rand() * 1.45,
+          speed: (0.065 + rand() * 0.045) * (i % 3 === 0 ? -1 : 1),
+          bobSpeed: 0.9 + rand() * 0.7,
+          phase: rand() * Math.PI * 2,
+          tiltX: (rand() - 0.5) * 0.42,
+          tiltZ: (rand() - 0.5) * 0.38,
+          spinY: (rand() - 0.5) * 0.25,
+        });
+      }
+
+      // 7 Crisp 3D Support Envelopes
+      for (let i = 0; i < 7; i++) {
+        const mesh = new THREE.Mesh(envGeo, envMats);
+        addSharpEdges(mesh, 0x8a8275, 0.36);
+        worldGroup.add(mesh);
+        floatingObjects.push({
+          mesh,
+          baseAngle: (i / 7) * Math.PI * 2 + 0.35,
+          radius: 1.85 + rand() * 2.05,
+          yOff: 1.05 + rand() * 1.25,
+          speed: 0.08 + rand() * 0.04,
+          bobSpeed: 1.1 + rand() * 0.6,
+          phase: rand() * Math.PI * 2,
+          tiltX: -0.18 + (rand() - 0.5) * 0.30,
+          tiltZ: (rand() - 0.5) * 0.28,
+          spinY: (rand() - 0.5) * 0.20,
+        });
+      }
+
+      // 2 Real-World Deep Forest Emerald 3D Payment Cards
+      for (let i = 0; i < 2; i++) {
+        const mesh = new THREE.Mesh(cardGeo, cardMats);
+        addSharpEdges(mesh, 0x0b3123, 0.55);
+        worldGroup.add(mesh);
+        floatingObjects.push({
+          mesh,
+          baseAngle: i === 0 ? 0.55 : 3.55,
+          radius: i === 0 ? 2.15 : 2.55,
+          yOff: i === 0 ? 1.55 : 1.15,
+          speed: 0.075,
+          bobSpeed: 1.05,
+          phase: i * 2.4,
+          tiltX: -0.22,
+          tiltZ: i === 0 ? 0.16 : -0.14,
+          spinY: 0.22,
+        });
+      }
+
+      // 2 Real-World Itemized 3D Receipt Slips
+      for (let i = 0; i < 2; i++) {
+        const mesh = new THREE.Mesh(receiptGeo, recMats);
+        addSharpEdges(mesh, 0xb4532a, 0.30);
+        worldGroup.add(mesh);
+        floatingObjects.push({
+          mesh,
+          baseAngle: i === 0 ? 2.15 : 5.05,
+          radius: i === 0 ? 2.35 : 1.95,
+          yOff: i === 0 ? 1.25 : 1.75,
+          speed: -0.07,
+          bobSpeed: 1.15,
+          phase: i * 1.9 + 0.7,
+          tiltX: 0.16,
+          tiltZ: i === 0 ? -0.18 : 0.15,
+          spinY: -0.20,
+        });
+      }
+
+      // Active Terracotta Higgs Ripple Ring & Dedicated Routed 3D Envelope
+      const pulsePts = [];
+      for (let s = 0; s < 64; s++) {
+        const ang = (s / 64) * Math.PI * 2;
+        pulsePts.push(new THREE.Vector3(Math.cos(ang), 0, Math.sin(ang)));
+      }
+      const pulseGeo = new THREE.BufferGeometry().setFromPoints(pulsePts);
+      const pulseMat = new THREE.LineBasicMaterial({
+        color: 0xb4532a,
+        transparent: true,
+        opacity: 0.0,
+      });
+      const pulseRing = new THREE.LineLoop(pulseGeo, pulseMat);
+      pulseRing.visible = false;
+      worldGroup.add(pulseRing);
+
+      const routedEnvelope = new THREE.Mesh(envGeo, envMats);
+      addSharpEdges(routedEnvelope, 0xb4532a, 0.65);
+      routedEnvelope.visible = false;
+      worldGroup.add(routedEnvelope);
+
+      function resize() {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        renderer.setSize(w, h, false);
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+      }
+      window.addEventListener("resize", resize);
+      resize();
+
+      let curScroll = 0;
+      let lastTime = performance.now();
+
+      function animate(now) {
+        const dt = Math.min(Math.max((now - lastTime) * 0.001, 0.001), 0.1);
+        lastTime = now;
+        const t = now * 0.001;
+
+        curScroll += (sceneState.scrollProgress - curScroll) * 0.06;
+        sceneState.pulseEnergy *= Math.exp(-dt * 1.45);
+        if (sceneState.pulseEnergy < 0.002) sceneState.pulseEnergy = 0;
+
+        const pulse = sceneState.pulseEnergy;
+        const activeIdx = sceneState.activeCluster >= 0 ? sceneState.activeCluster : 0;
+        const activeFolder = folders[activeIdx];
+
+        updateHiggsField(t, pulse, activeFolder.x, activeFolder.z);
+
+        // Update 6 standing department folders
+        for (const f of folders) {
+          const isAct = f.idx === activeIdx && sceneState.activeCluster >= 0;
+          const lift = isAct ? pulse * 0.28 : 0;
+          f.group.position.y = FIELD_BASE_Y + higgsHeight(f.x, f.z, t, pulse, activeFolder.x, activeFolder.z) + lift;
+          f.tabMat.color.setHex(isAct ? 0xb4532a : 0x14533c);
+          f.tabEdges.material.color.setHex(isAct ? 0x8f3e1d : 0x0f3f2d);
+          f.frontEdges.material.color.setHex(isAct ? 0xb4532a : 0x14533c);
+          f.frontEdges.material.opacity = isAct ? Math.min(0.85, 0.45 + pulse * 0.35) : 0.34;
+        }
+
+        // Update orbiting real-world 3D objects above the Higgs surface
+        for (const obj of floatingObjects) {
+          const ang = obj.baseAngle + t * obj.speed;
+          const lx = Math.cos(ang) * obj.radius;
+          const lz = Math.sin(ang) * (obj.radius * 0.88);
+          const fieldY = FIELD_BASE_Y + higgsHeight(lx, lz, t, pulse, activeFolder.x, activeFolder.z);
+          const bob = Math.sin(t * obj.bobSpeed + obj.phase) * 0.14;
+          obj.mesh.position.set(lx, fieldY + obj.yOff + bob, lz);
+          obj.mesh.rotation.x = obj.tiltX + Math.sin(t * 0.55 + obj.phase) * 0.10;
+          obj.mesh.rotation.y = -ang + Math.PI / 2 + Math.sin(t * 0.4 + obj.phase) * 0.25 + obj.spinY;
+          obj.mesh.rotation.z = obj.tiltZ + Math.cos(t * 0.48 + obj.phase) * 0.08;
+        }
+
+        // Live terracotta ripple & routed envelope gliding into matched department folder
+        if (pulse > 0.01 && sceneState.activeCluster >= 0) {
+          const progress = 1.0 - Math.min(pulse, 1.0);
+          const scale = 0.55 + progress * 1.95;
+          pulseRing.visible = true;
+          pulseRing.position.set(activeFolder.x, activeFolder.group.position.y + 0.06, activeFolder.z);
+          pulseRing.scale.set(scale, scale, scale);
+          pulseMat.opacity = Math.min(0.85, pulse * 0.78);
+
+          routedEnvelope.visible = true;
+          const arcY = Math.sin(progress * Math.PI) * 1.85;
+          routedEnvelope.position.set(
+            activeFolder.x * progress,
+            activeFolder.group.position.y + 0.55 + arcY,
+            activeFolder.z * progress
+          );
+          routedEnvelope.rotation.set(-0.35 + progress * 0.45, Math.atan2(activeFolder.x, activeFolder.z), 0.15 * (1 - progress));
+          const envScale = 1.0 - progress * 0.42;
+          routedEnvelope.scale.set(envScale, envScale, envScale);
+        } else {
+          pulseRing.visible = false;
+          routedEnvelope.visible = false;
+        }
+
+        const pose = sampleCameraPose(curScroll);
+        camera.position.x += (pose.pos[0] - camera.position.x) * 0.06;
+        camera.position.y += (pose.pos[1] - camera.position.y) * 0.06;
+        camera.position.z += (pose.pos[2] - camera.position.z) * 0.06;
+        lookTarget.x += (pose.look[0] - lookTarget.x) * 0.06;
+        lookTarget.y += (pose.look[1] - lookTarget.y) * 0.06;
+        lookTarget.z += (pose.look[2] - lookTarget.z) * 0.06;
+        camera.lookAt(lookTarget);
+
+        const ambientY = Math.sin(t * 0.11) * 0.06;
+        worldGroup.rotation.y += (sceneState.targetX * 0.14 + ambientY - worldGroup.rotation.y) * 0.05;
+        worldGroup.rotation.x += (sceneState.targetY * 0.07 - worldGroup.rotation.x) * 0.05;
+
+        renderer.render(scene, camera);
+        requestAnimationFrame(animate);
+      }
+      requestAnimationFrame(animate);
+    }
+
+    initThreeHiggsDesk().catch(() => {
+      runFallback2D();
+    });
+  </script>
+</body>
+</html>
