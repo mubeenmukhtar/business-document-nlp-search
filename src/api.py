@@ -7,14 +7,18 @@ serves the interactive web UI from static/index.html.
 
 from __future__ import annotations
 
+import json
+import logging
 import math
 import os
 import re
+import time
+import uuid
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
@@ -26,6 +30,13 @@ from src.search import DocumentIntelligenceEngine
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 STATIC_DIR = PROJECT_ROOT / "static"
 STATIC_INDEX = STATIC_DIR / "index.html"
+
+logger = logging.getLogger("nlp_search_api")
+if not logger.handlers:
+    _handler = logging.StreamHandler()
+    _handler.setFormatter(logging.Formatter("%(message)s"))
+    logger.addHandler(_handler)
+logger.setLevel(logging.INFO)
 
 DEFAULT_ORIGINS = "http://127.0.0.1:8000,http://localhost:8000"
 ALLOWED_ORIGINS = [
@@ -104,6 +115,30 @@ app.add_middleware(
 
 if STATIC_DIR.exists():
     app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+
+
+@app.middleware("http")
+async def request_telemetry_middleware(request: Request, call_next):
+    """Attach X-Request-ID and X-Process-Time-Ms headers and emit structured JSON logs."""
+    request_id = request.headers.get("X-Request-ID") or uuid.uuid4().hex[:12]
+    start = time.perf_counter()
+    response = await call_next(request)
+    latency_ms = round((time.perf_counter() - start) * 1000.0, 2)
+    response.headers["X-Request-ID"] = request_id
+    response.headers["X-Process-Time-Ms"] = f"{latency_ms:.2f}"
+    logger.info(
+        json.dumps(
+            {
+                "event": "http_request",
+                "request_id": request_id,
+                "method": request.method,
+                "path": request.url.path,
+                "status_code": response.status_code,
+                "latency_ms": latency_ms,
+            }
+        )
+    )
+    return response
 
 
 @app.exception_handler(RequestValidationError)

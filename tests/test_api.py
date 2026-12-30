@@ -245,3 +245,37 @@ def test_classify_batch_rejects_single_blank_or_oversized(client: TestClient) ->
     oversized = client.post("/classify/batch", json={"texts": ["Valid card issue"] * 51})
     assert oversized.status_code == 422
 
+
+def test_telemetry_headers_attached_and_propagated(client: TestClient) -> None:
+    r1 = client.get("/health")
+    assert r1.status_code == 200
+    assert "x-request-id" in r1.headers and len(r1.headers["x-request-id"]) > 0
+    assert float(r1.headers["x-process-time-ms"]) >= 0.0
+
+    r2 = client.get("/health", headers={"X-Request-ID": "nlp-trace-42"})
+    assert r2.status_code == 200
+    assert r2.headers["x-request-id"] == "nlp-trace-42"
+
+
+def test_static_modular_assets_served(client: TestClient) -> None:
+    for path in ("/static/styles.css", "/static/app.js", "/static/scene.js"):
+        res = client.get(path)
+        assert res.status_code == 200
+        assert len(res.text) > 100
+
+
+def test_cors_preflight_restricts_headers_to_content_type(client: TestClient) -> None:
+    res = client.options(
+        "/classify",
+        headers={
+            "Origin": "http://127.0.0.1:8000",
+            "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Headers": "Content-Type",
+        },
+    )
+    assert res.status_code == 200
+    allowed = res.headers.get("access-control-allow-headers", "").lower()
+    assert "content-type" in allowed
+    assert "*" not in allowed
+
+

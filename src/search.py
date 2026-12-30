@@ -158,6 +158,7 @@ class DocumentIntelligenceEngine:
         top_k: int = 5,
         department: str | None = None,
         semantic_weight: float = DEFAULT_SEMANTIC_WEIGHT,
+        exclude_exact_match: bool = False,
     ) -> dict[str, Any]:
         """Run hybrid TF-IDF + TruncatedSVD cosine similarity search."""
         if not isinstance(query, str) or not query.strip():
@@ -225,9 +226,9 @@ class DocumentIntelligenceEngine:
                 "results": [],
             }
 
-        k = min(top_k, n_candidates)
-        if k < n_candidates:
-            top_local = np.argpartition(candidate_scores, -k)[-k:]
+        fetch_k = min(top_k + 5, n_candidates) if exclude_exact_match else min(top_k, n_candidates)
+        if fetch_k < n_candidates:
+            top_local = np.argpartition(candidate_scores, -fetch_k)[-fetch_k:]
             top_local = top_local[np.argsort(candidate_scores[top_local])[::-1]]
         else:
             top_local = np.argsort(candidate_scores)[::-1]
@@ -238,10 +239,13 @@ class DocumentIntelligenceEngine:
             if score <= MIN_SIMILARITY_THRESHOLD:
                 continue
             row_idx = int(candidate_idx[loc]) if candidate_idx is not None else int(loc)
+            doc_text = str(self.texts[row_idx])
+            if exclude_exact_match and clean_text(doc_text) == cleaned_query:
+                continue
             results.append(
                 {
                     "doc_id": str(self.doc_ids[row_idx]),
-                    "text": str(self.texts[row_idx]),
+                    "text": doc_text,
                     "department": str(self.departments[row_idx]),
                     "topic": str(self.topics[row_idx]),
                     "similarity_score": round(score, 4),
@@ -249,6 +253,8 @@ class DocumentIntelligenceEngine:
                     "semantic_score": round(float(semantic_all[row_idx]), 4),
                 }
             )
+            if len(results) >= top_k:
+                break
 
         return {
             "query": query.strip(),
@@ -330,7 +336,9 @@ class DocumentIntelligenceEngine:
 
         similar_tickets: list[dict[str, Any]] = []
         if top_k_similar > 0:
-            similar_tickets = self.search(text, top_k=top_k_similar)["results"]
+            similar_tickets = self.search(
+                text, top_k=top_k_similar, exclude_exact_match=True
+            )["results"]
 
         return {
             "department": pred_dept,

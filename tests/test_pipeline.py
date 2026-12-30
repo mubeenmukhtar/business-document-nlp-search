@@ -219,3 +219,27 @@ def test_classify_oov_gibberish_returns_uniform_low_confidence(
     assert res["key_terms"] == []
     assert res["similar_tickets"] == []
 
+
+def test_retrieval_benchmark_hybrid_beats_single_modalities() -> None:
+    metrics = json.loads(METRICS_PATH.read_text(encoding="utf-8"))
+    ret = metrics["retrieval_evaluation"]
+    assert ret["query_count"] == 2596
+    assert ret["top_k"] == 5
+    by_w = {row["semantic_weight"]: row for row in ret["weight_sweep"]}
+    assert 0.0 in by_w and 0.45 in by_w and 1.0 in by_w
+    assert by_w[0.45]["topic_ndcg_at_5"] > by_w[0.0]["topic_ndcg_at_5"]
+    assert by_w[0.45]["topic_ndcg_at_5"] > by_w[1.0]["topic_ndcg_at_5"]
+    assert by_w[0.45]["dept_precision_at_5"] > by_w[0.0]["dept_precision_at_5"]
+
+
+def test_classify_excludes_exact_self_match_in_similar_tickets(
+    engine: DocumentIntelligenceEngine,
+) -> None:
+    exact_ticket = str(engine.texts[0])
+    cleaned_target = clean_text(exact_ticket)
+    res = engine.classify(exact_ticket, top_k_similar=3)
+    assert len(res["similar_tickets"]) == 3
+    for item in res["similar_tickets"]:
+        assert clean_text(item["text"]) != cleaned_target
+
+

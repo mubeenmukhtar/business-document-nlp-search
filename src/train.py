@@ -18,6 +18,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 from sklearn.calibration import CalibratedClassifierCV
+from sklearn.decomposition import TruncatedSVD
 from sklearn.dummy import DummyClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (
@@ -30,10 +31,11 @@ from sklearn.metrics import (
 from sklearn.model_selection import StratifiedKFold, cross_validate, train_test_split
 from sklearn.naive_bayes import MultinomialNB
 from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import Normalizer
 from sklearn.svm import LinearSVC
 
 from src.data_loader import load_tickets
-from src.text_pipeline import build_text_pipeline
+from src.text_pipeline import TextCleaner, build_text_pipeline, build_tfidf_vectorizer
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 MODEL_PATH = PROJECT_ROOT / "models" / "document_classifier.joblib"
@@ -269,16 +271,166 @@ def plot_top_keywords(
     plt.close(fig)
 
 
+def evaluate_hybrid_retrieval(
+    X_train: Any,
+    X_test: Any,
+    y_train_dept: Any,
+    y_test_dept: Any,
+    y_train_topic: Any,
+    y_test_topic: Any,
+    top_k: int = 5,
+    weights: tuple[float, ...] = (0.0, 0.25, 0.45, 0.65, 1.0),
+) -> dict[str, Any]:
+    """Benchmark lexical vs. hybrid vs. SVD retrieval on unseen hold-out queries.
+
+    Fits TF-IDF and 128-dim TruncatedSVD strictly on the 80% training corpus
+    and queries with the untouched 20% hold-out tickets (zero data leakage).
+    """
+    cleaner = TextCleaner()
+    corpus_clean = cleaner.transform(X_train)
+    query_clean = cleaner.transform(X_test)
+
+    vec = build_tfidf_vectorizer()
+    c_tfidf = vec.fit_transform(corpus_clean).astype(np.float32)
+    q_tfidf = vec.transform(query_clean).astype(np.float32)
+
+    n_comp = min(128, max(2, c_tfidf.shape[1] - 1))
+    svd = TruncatedSVD(n_components=n_comp, random_state=RANDOM_STATE)
+    norm = Normalizer(copy=False)
+    c_svd = norm.fit_transform(svd.fit_transform(c_tfidf).astype(np.float32)).astype(np.float32)
+    q_svd = norm.transform(svd.transform(q_tfidf).astype(np.float32)).astype(np.float32)
+
+    c_dept = np.asarray(y_train_dept, dtype=str)
+    q_dept = np.asarray(y_test_dept, dtype=str)
+    c_topic = np.asarray(y_train_topic, dtype=str)
+    q_topic = np.asarray(y_test_topic, dtype=str)
+
+    discounts = 1.0 / np.log2(np.arange(2, top_k + 2, dtype=np.float64))
+    ideal_dcg = float(np.sum(discounts))
+    n_queries = len(q_dept)
+    batch_size = 512
+
+    sweep_results: list[dict[str, Any]] = []
+    for w in weights:
+        topic_p_sum = 0.0
+        topic_mrr_sum = 0.0
+        topic_ndcg_sum = 0.0
+        topic_hit_sum = 0.0
+        dept_p_sum = 0.0
+        dept_hit_sum = 0.0
+
+        for start in range(0, n_queries, batch_size):
+            end = min(start + batch_size, n_queries)
+            lex = (q_tfidf[start:end] @ c_tfidf.T).toarray()
+            sem = np.clip(q_svd[start:end] @ c_svd.T, 0.0, 1.0)
+            combined = (1.0 - w) * lex + w * sem
+
+            part_idx = np.argpartition(combined, -top_k, axis=1)[:, -top_k:]
+            part_scores = np.take_along_axis(combined, part_idx, axis=1)
+            order = np.argsort(-part_scores, axis=1)
+            top_idx = np.take_along_axis(part_idx, order, axis=1)
+
+            ret_topics = c_topic[top_idx]
+            ret_depts = c_dept[top_idx]
+
+            topic_rel = (ret_topics == q_topic[start:end, None]).astype(np.float64)
+            dept_rel = (ret_depts == q_dept[start:end, None]).astype(np.float64)
+
+            topic_p_sum += float(topic_rel.mean(axis=1).sum())
+            topic_hit_sum += float((topic_rel.sum(axis=1) > 0).sum())
+            topic_ndcg_sum += float(((topic_rel * discounts).sum(axis=1) / ideal_dcg).sum())
+
+            first_hit = np.argmax(topic_rel > 0, axis=1)
+            has_hit = topic_rel.sum(axis=1) > 0
+            rr = np.where(has_hit, 1.0 / (first_hit + 1.0), 0.0)
+            topic_mrr_sum += float(rr.sum())
+
+            dept_p_sum += float(dept_rel.mean(axis=1).sum())
+            dept_hit_sum += float((dept_rel.sum(axis=1) > 0).sum())
+
+        mode_label = (
+            "Lexical TF-IDF Only" if w == 0.0
+            else "SVD Semantic Only" if w == 1.0
+            else f"Hybrid (w={w:.2f})"
+        )
+        sweep_results.append(
+            {
+                "mode": mode_label,
+                "semantic_weight": float(w),
+                "topic_precision_at_5": round(topic_p_sum / n_queries, 4),
+                "topic_mrr_at_5": round(topic_mrr_sum / n_queries, 4),
+                "topic_ndcg_at_5": round(topic_ndcg_sum / n_queries, 4),
+                "topic_hit_at_5": round(topic_hit_sum / n_queries, 4),
+                "dept_precision_at_5": round(dept_p_sum / n_queries, 4),
+                "dept_hit_at_5": round(dept_hit_sum / n_queries, 4),
+            }
+        )
+
+    best_by_ndcg = max(sweep_results, key=lambda r: r["topic_ndcg_at_5"])
+    return {
+        "corpus_size": int(len(c_dept)),
+        "query_count": int(n_queries),
+        "top_k": int(top_k),
+        "svd_components": int(n_comp),
+        "best_by_topic_ndcg_at_5": best_by_ndcg,
+        "weight_sweep": sweep_results,
+    }
+
+
+def plot_retrieval_benchmark(retrieval_eval: dict[str, Any], out_path: Path) -> None:
+    """Plot 77-topic and 6-department retrieval quality across semantic_weight values."""
+    rows = retrieval_eval["weight_sweep"]
+    weights = [r["semantic_weight"] for r in rows]
+    p5 = [r["topic_precision_at_5"] * 100.0 for r in rows]
+    mrr5 = [r["topic_mrr_at_5"] * 100.0 for r in rows]
+    ndcg5 = [r["topic_ndcg_at_5"] * 100.0 for r in rows]
+    hit5 = [r["topic_hit_at_5"] * 100.0 for r in rows]
+    dept_p5 = [r["dept_precision_at_5"] * 100.0 for r in rows]
+    dept_hit5 = [r["dept_hit_at_5"] * 100.0 for r in rows]
+
+    fig, (ax_topic, ax_dept) = plt.subplots(1, 2, figsize=(11.8, 4.6))
+
+    ax_topic.plot(weights, hit5, marker="o", linewidth=2.0, color="#14533c", label="Hit@5 (77-Topic)")
+    ax_topic.plot(weights, mrr5, marker="s", linewidth=1.9, color="#b4532a", label="MRR@5 (77-Topic)")
+    ax_topic.plot(weights, ndcg5, marker="^", linewidth=1.9, color="#111827", label="NDCG@5 (77-Topic)")
+    ax_topic.plot(weights, p5, marker="d", linewidth=1.7, linestyle="--", color="#64748b", label="Precision@5 (77-Topic)")
+    ax_topic.set_title("Fine-Grained 77-Intent Retrieval vs. Semantic Weight", fontsize=11, fontweight="bold", color="#111827")
+    ax_topic.set_xlabel("Semantic Weight (0.0 = TF-IDF Only, 1.0 = SVD Only)")
+    ax_topic.set_ylabel("Score (%)")
+    ax_topic.set_xticks(weights)
+    ax_topic.set_ylim(50, 100)
+    ax_topic.legend(loc="lower left", fontsize=8.5)
+    ax_topic.grid(alpha=0.3)
+
+    ax_dept.plot(weights, dept_hit5, marker="o", linewidth=2.0, color="#14533c", label="Department Hit@5")
+    ax_dept.plot(weights, dept_p5, marker="s", linewidth=2.0, color="#b4532a", label="Department Precision@5")
+    ax_dept.axvline(0.45, color="#111827", linestyle=":", linewidth=1.4, label="Production Default (w=0.45)")
+    ax_dept.set_title("Department-Level Retrieval (6 Queues, 2,596 Unseen Queries)", fontsize=11, fontweight="bold", color="#111827")
+    ax_dept.set_xlabel("Semantic Weight (0.0 = TF-IDF Only, 1.0 = SVD Only)")
+    ax_dept.set_ylabel("Score (%)")
+    ax_dept.set_xticks(weights)
+    ax_dept.set_ylim(75, 101)
+    ax_dept.legend(loc="lower left", fontsize=8.5)
+    ax_dept.grid(alpha=0.3)
+
+    fig.tight_layout()
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out_path, dpi=160, bbox_inches="tight", facecolor="#ffffff")
+    plt.close(fig)
+
+
 def train_and_evaluate() -> dict[str, Any]:
     """Run full leak-free training, CV selection, test evaluation, and artifact export."""
     df = load_tickets()
     X = df["text"].astype(str)
     y = df["department"].astype(str)
+    topics = df["topic"].astype(str)
     doc_ids = df["doc_id"].astype(str)
 
-    X_train, X_test, y_train, y_test, _, ids_test = train_test_split(
+    X_train, X_test, y_train, y_test, topic_train, topic_test, _, ids_test = train_test_split(
         X,
         y,
+        topics,
         doc_ids,
         test_size=TEST_SIZE,
         stratify=y,
@@ -373,6 +525,25 @@ def train_and_evaluate() -> dict[str, Any]:
             f"F1={row['f1-score']:.3f}  (n={int(row['support'])})"
         )
 
+    # Quantitative Information Retrieval benchmark (unseen test queries vs train corpus)
+    retrieval_eval = evaluate_hybrid_retrieval(
+        X_train=X_train,
+        X_test=X_test,
+        y_train_dept=y_train,
+        y_test_dept=y_test,
+        y_train_topic=topic_train,
+        y_test_topic=topic_test,
+        top_k=5,
+    )
+    print("-" * 72)
+    print(f"Hybrid Retrieval Benchmark ({retrieval_eval['query_count']:,} unseen queries vs {retrieval_eval['corpus_size']:,} train docs):")
+    for row in retrieval_eval["weight_sweep"]:
+        print(
+            f"  {row['mode']:<20} | 77-Topic P@5: {row['topic_precision_at_5']:.3f} "
+            f"| MRR@5: {row['topic_mrr_at_5']:.3f} | NDCG@5: {row['topic_ndcg_at_5']:.3f} "
+            f"| Hit@5: {row['topic_hit_at_5']:.3f} | Dept P@5: {row['dept_precision_at_5']:.3f}"
+        )
+
     # Persist trained model bundle & metrics JSON
     MODEL_PATH.parent.mkdir(parents=True, exist_ok=True)
     REPORTS_DIR.mkdir(parents=True, exist_ok=True)
@@ -415,6 +586,7 @@ def train_and_evaluate() -> dict[str, Any]:
             "labels": winner_classes,
             "matrix": cm.tolist(),
         },
+        "retrieval_evaluation": retrieval_eval,
     }
     METRICS_PATH.write_text(json.dumps(metrics_payload, indent=2), encoding="utf-8")
 
@@ -422,6 +594,7 @@ def train_and_evaluate() -> dict[str, Any]:
     plot_model_comparison(model_results, winner_name, REPORTS_DIR / "model_comparison.png")
     plot_confusion_matrix(cm, winner_classes, winner_name, REPORTS_DIR / "confusion_matrix.png")
     plot_top_keywords(class_weights, feature_names, winner_classes, winner_name, REPORTS_DIR / "top_keywords.png")
+    plot_retrieval_benchmark(retrieval_eval, REPORTS_DIR / "retrieval_benchmark.png")
 
     print("-" * 72)
     print(f"Saved model bundle:  {MODEL_PATH}")
