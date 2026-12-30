@@ -829,6 +829,10 @@ async function initThreeHiggsDesk() {
     worldGroup.rotation.y += (sceneState.targetX * 0.14 + ambientY - worldGroup.rotation.y) * 0.05;
     worldGroup.rotation.x += (sceneState.targetY * 0.07 - worldGroup.rotation.x) * 0.05;
 
+    // Smoothly dim background canvas below hero so cards stay crisp and unobstructed
+    const bgOpacity = Math.max(0.32, 1.0 - Math.min(curScroll / 0.22, 1.0) * 0.68);
+    canvas.style.opacity = bgOpacity.toFixed(3);
+
     renderer.render(scene, camera);
     requestAnimationFrame(animate);
   }
