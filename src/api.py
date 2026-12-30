@@ -18,12 +18,14 @@ from fastapi import FastAPI, HTTPException
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from src.search import DocumentIntelligenceEngine
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-STATIC_INDEX = PROJECT_ROOT / "static" / "index.html"
+STATIC_DIR = PROJECT_ROOT / "static"
+STATIC_INDEX = STATIC_DIR / "index.html"
 
 DEFAULT_ORIGINS = "http://127.0.0.1:8000,http://localhost:8000"
 ALLOWED_ORIGINS = [
@@ -99,6 +101,9 @@ app.add_middleware(
     allow_methods=["GET", "POST", "OPTIONS"],
     allow_headers=["Content-Type"],
 )
+
+if STATIC_DIR.exists():
+    app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
 
 @app.exception_handler(RequestValidationError)
